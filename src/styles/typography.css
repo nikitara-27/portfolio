@@ -1,0 +1,125 @@
+/* Reusable type classes — one per Figma text style. Each pulls from the
+   --type-* tokens in variables.css, so they switch to the Mobile/… sizes
+   automatically at the mobile breakpoint. */
+
+.t-display,
+.t-h1,
+.t-h2,
+.t-h3,
+.t-h4,
+.t-body-lg,
+.t-body,
+.t-body-sm,
+.t-body-xs,
+.t-ui {
+  font-family: var(--font-sans);
+}
+
+.t-label,
+.t-card,
+.t-tag {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-regular);
+}
+
+.t-display {
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-lh);
+  letter-spacing: var(--type-display-ls);
+  font-weight: var(--weight-semibold);
+}
+
+.t-h1 {
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
+  font-weight: var(--weight-semibold);
+}
+
+.t-h2 {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-h2-ls);
+  font-weight: var(--weight-semibold);
+}
+
+.t-h3 {
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-h3-ls);
+  font-weight: var(--weight-semibold);
+}
+
+.t-h4 {
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-lh);
+  letter-spacing: var(--type-h4-ls);
+  font-weight: var(--weight-semibold);
+}
+
+.t-body-lg {
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-lh);
+  letter-spacing: var(--type-body-lg-ls);
+  font-weight: var(--weight-medium);
+}
+
+.t-body {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  letter-spacing: var(--type-body-ls);
+  font-weight: var(--weight-regular);
+}
+
+.t-body-sm {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-lh);
+  letter-spacing: var(--type-body-sm-ls);
+  font-weight: var(--weight-regular);
+}
+
+.t-body-xs {
+  font-size: var(--type-body-xs-size);
+  line-height: var(--type-body-xs-lh);
+  letter-spacing: var(--type-body-xs-ls);
+  font-weight: var(--weight-regular);
+}
+
+.t-ui {
+  font-size: var(--type-ui-size);
+  line-height: var(--type-ui-lh);
+  letter-spacing: var(--type-ui-ls);
+  font-weight: var(--weight-medium);
+}
+
+/* Section labels in caps */
+.t-label {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lh);
+  letter-spacing: var(--type-label-ls);
+  text-transform: uppercase;
+}
+
+/* Project names on cards */
+.t-card {
+  font-size: var(--type-card-size);
+  line-height: var(--type-card-lh);
+  letter-spacing: var(--type-card-ls);
+}
+
+/* Tags */
+.t-tag {
+  font-size: var(--type-tag-size);
+  line-height: var(--type-tag-lh);
+  letter-spacing: var(--type-tag-ls);
+}
+
+/* Color helpers */
+.text-primary {
+  color: var(--text-primary);
+}
+
+/* Only on plain white — never on the footer film or tissue. */
+.text-secondary {
+  color: var(--text-secondary);
+}
