@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footer demo — confetti under film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Instrument Sans', system-ui, sans-serif; color: #141414; background: #fff; }
+  main { min-height: 60vh; display: grid; place-items: center; color: #5C5C5C; }
+  .site-footer { position: relative; overflow: hidden; padding: 72px 32px 32px; cursor: pointer; }
+  .film {
+    position: relative; z-index: 1;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 20px 32px; border-radius: 24px;
+    background: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+  .film img { height: 110px; width: auto; display: block; }
+  .links { display: flex; flex-wrap: wrap; gap: 28px; }
+  .links a { color: #141414; text-decoration: none; font-weight: 500; font-size: 18px; }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #141414; color: #fff; text-decoration: none; font-weight: 500; font-size: 17px; }
+  .bottom { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 20px 32px 0; font-size: 15px; }
+  .bottom span { background: rgba(255, 255, 255, 0.7); border-radius: 999px; padding: 6px 12px; }
+  a:focus-visible, .btn:focus-visible { outline: 2px solid #2E5BFF; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>Page content above the footer</main>
+
+<footer class="site-footer" id="footer">
+  <div class="film">
+    <img src="assets/say-hi-transparent.gif" alt="Say hi!">
+    <nav class="links" aria-label="Footer">
+      <a href="/">Work</a><a href="/play">Play</a><a href="/about">About</a><a href="/resume">Resume</a>
+      <a href="https://www.linkedin.com/">LinkedIn</a><a href="mailto:you@example.com">Email</a><a href="https://www.instagram.com/">Instagram</a>
+    </nav>
+    <a class="btn" href="mailto:you@example.com">Email me →</a>
+  </div>
+  <div class="bottom">
+    <span>© 2026 Niki Taradash</span>
+    <span>Made with love and lots of matcha!</span>
+  </div>
+</footer>
+
+<script src="confetti-footer.js"></script>
+<script>initConfettiFooter(document.getElementById('footer'));</script>
+</body>
+</html>
