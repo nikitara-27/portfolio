@@ -18,8 +18,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  /* "Say hi!" with the links on one line right next to it. */
+  justify-content: flex-start;
+  gap: 24px 48px;
   padding: 20px 32px;
   border: 1px solid var(--film-border);
   border-radius: var(--radius-film);
@@ -38,8 +39,10 @@
 
 .links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
+  /* Resume · LinkedIn · Email · Instagram always sit on one line. */
+  flex-wrap: nowrap;
+  gap: 28px;
+  white-space: nowrap;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -54,16 +57,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
-}
-
-.emailButton {
-  display: inline-block;
-  padding: 14px 26px;
-  border-radius: var(--radius-pill);
-  background: var(--text-primary);
-  color: var(--bg-paper);
-  text-decoration: none;
-  white-space: nowrap;
 }
 
 .bottom {
@@ -87,37 +80,62 @@
   backdrop-filter: blur(2px);
 }
 
-@media (max-width: 720px) {
+/* ---- Phones (< 768px): Figma "Footer / Mobile" (622:1752) ------------------
+   Film card with "Say hi!" on top and the four links in a row underneath,
+   then the two pills stacked on the left. Desktop rules above are untouched. */
+@media (max-width: 767.98px) {
   .footer {
-    padding: 32px 16px 24px;
+    gap: 14px;
+    padding: 56px 16px 24px;
   }
 
   .film {
     flex-direction: column;
     align-items: flex-start;
-    padding: 20px;
+    gap: 14px;
+    padding: 24px 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.62);
   }
 
+  /* 96px tall, same slot ratio as desktop (213.774 × 110). */
   .sayHi {
-    height: 88px;
+    width: 186.566px;
+    height: 96px;
   }
 
-  /* 40px-tall touch targets without moving the text: padding grows the
-     hit area, the negative margin cancels it in the layout, and the row gap
-     keeps neighbouring rows' targets from overlapping. */
+  .nav {
+    width: 100%;
+  }
+
+  /* One row, left-aligned, 20px apart; wraps to a second line (10px down)
+     only if the screen is too narrow. */
   .links {
-    row-gap: 20px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px 20px;
   }
 
+  /* Taller touch targets without moving the text (and without overlapping
+     a wrapped second row). */
   .links a {
     display: inline-block;
-    padding-block: 10px;
-    margin-block: -10px;
+    padding-block: 5px;
+    margin-block: -5px;
   }
 
   .bottom {
     flex-direction: column;
     align-items: flex-start;
-    padding: 0;
+    gap: 6px;
+    padding: 0 0 0 4px;
+    /* Mobile/Body/XS */
+    font-size: var(--type-body-xs-size);
+    line-height: var(--type-body-xs-lh);
+  }
+
+  .pill {
+    padding: 4px 8px;
+    background: rgba(255, 255, 255, 0.75);
   }
 }

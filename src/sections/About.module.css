@@ -39,18 +39,29 @@
 }
 
 .bio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* between paragraphs */
   max-width: 700px;
-  margin: 0;
   color: var(--text-secondary);
 }
 
 .portrait {
+  /* Stays beside the (longer) bio while you scroll the hero, so the two
+     columns end together instead of leaving a gap under the portrait. */
+  position: sticky;
+  top: calc(var(--nav-height) + 32px);
   flex: none;
-  width: 520px;
-  height: 660px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-placeholder);
-  object-fit: cover;
+  /* The whole Instax scan, border included: never cropped, own proportions. */
+  width: 440px;
+  height: auto;
+  /* Set on the page like a real print: slight tilt, soft shadow, nearly
+     square corners. */
+  border-radius: 3px;
+  transform: rotate(-2deg);
+  box-shadow:
+    0 2px 4px rgba(20, 20, 20, 0.08),
+    0 14px 32px rgba(20, 20, 20, 0.16);
 }
 
 /* ---- Design journey ------------------------------------------------------- */
@@ -207,10 +218,9 @@
   }
 
   .portrait {
+    position: static;
     width: 100%;
-    max-width: 520px;
-    height: auto;
-    aspect-ratio: 520 / 660;
+    max-width: 440px;
   }
 }
 
@@ -256,5 +266,64 @@
 
   .panelText {
     max-width: none;
+  }
+}
+
+/* ---- Phones (< 768px): two-column hero row ---------------------------------
+   Left: "Niki" GIF with the statement under it. Right: the portrait (4:5),
+   vertically centred against them. The bio runs full width below. The text
+   column's children join the hero grid directly (display: contents), so the
+   markup — and its reading order — stays the same as desktop. */
+@media (max-width: 767.98px) {
+  .hero {
+    display: grid;
+    /* ~60 / 40 of the space after the 16px gap; portrait capped at 150px. */
+    grid-template-columns: minmax(0, 1fr) min(calc((100% - 16px) * 0.4), 150px);
+    grid-template-areas:
+      'niki      portrait'
+      'statement portrait'
+      'bio       bio';
+    column-gap: 16px;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .heroText {
+    display: contents;
+  }
+
+  .niki {
+    grid-area: niki;
+  }
+
+  /* GIF fills the column width; it keeps its own shape inside. */
+  .nikiImg {
+    width: 100%;
+  }
+
+  .statement {
+    grid-area: statement;
+    margin-top: 8px;
+    /* Scaled down to sit comfortably in the narrow column. */
+    font-size: clamp(22px, 5.6vw, 24px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  /* Sized to the right column; the scan keeps its own shape. */
+  .portrait {
+    grid-area: portrait;
+    align-self: center;
+    width: 100%;
+    max-width: none;
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgba(20, 20, 20, 0.08),
+      0 6px 16px rgba(20, 20, 20, 0.16);
+  }
+
+  .bio {
+    grid-area: bio;
+    margin-top: 28px;
   }
 }

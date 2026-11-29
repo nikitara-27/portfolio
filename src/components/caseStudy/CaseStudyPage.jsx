@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from '../Footer'
 import { getLenis } from '../../lib/lenis'
+import { usePageCursor } from '../../hooks/usePageCursor'
 import styles from './CaseStudyPage.module.css'
 
 // Figma "Case study template — FINAL" (530:297): header (back link, label,
@@ -12,8 +13,12 @@ import styles from './CaseStudyPage.module.css'
 // meta: [{ label, value, href? }]
 // hero: { src, alt } (omit for the #F2F2F0 placeholder)
 // next: { href, title, description, image, imageAlt }
-function CaseStudyPage({ label, title, meta = [], hero, sections, next }) {
+// cursor: 'dot' (default for every case study) or 'star'.
+function CaseStudyPage({ label, title, meta = [], hero, sections, next, cursor = 'dot' }) {
+  usePageCursor(cursor)
   const activeId = useActiveSection(sections)
+  const listRef = useRef(null)
+  const atEnd = useContentsRow(listRef, activeId)
 
   const goTo = (e, id) => {
     const el = document.getElementById(id)
@@ -68,7 +73,8 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next }) {
         <div className={`container ${styles.body}`}>
           <nav className={styles.contents} aria-label="Contents">
             <p className={`${styles.contentsLabel} t-label`}>Contents</p>
-            <ol className={styles.contentsList}>
+            {/* On phones this is a sticky, sideways-scrolling row (see CSS). */}
+            <ol ref={listRef} className={styles.contentsList} data-at-end={atEnd || undefined}>
               {sections.map(({ id, title: sectionTitle }) => (
                 <li key={id}>
                   <a
@@ -121,6 +127,41 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next }) {
       <Footer />
     </>
   )
+}
+
+// Mobile contents row: reports whether it's scrolled to its end (so the
+// right-edge fade can go), and slides the current section's link into view
+// as the page scrolls. Does nothing when the list isn't scrollable (desktop).
+function useContentsRow(listRef, activeId) {
+  const [atEnd, setAtEnd] = useState(true)
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return undefined
+    const update = () => setAtEnd(list.scrollLeft + list.clientWidth >= list.scrollWidth - 2)
+    update()
+    list.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(list)
+    return () => {
+      list.removeEventListener('scroll', update)
+      ro.disconnect()
+    }
+  }, [listRef])
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!list || list.scrollWidth <= list.clientWidth) return
+    const link = list.querySelector('[aria-current="location"]')
+    if (!link) return
+    const left = link.offsetLeft
+    const right = left + link.offsetWidth
+    if (left >= list.scrollLeft && right <= list.scrollLeft + list.clientWidth) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    list.scrollTo({ left: Math.max(0, left - 24), behavior: reduce ? 'auto' : 'smooth' })
+  }, [listRef, activeId])
+
+  return atEnd
 }
 
 // The section nearest the top of the viewport (below the sticky nav) is the

@@ -54,7 +54,11 @@ const TISSUE = ['#E5655B', '#86C76F', '#5F82DA', '#F1D54E', '#E39BC8', '#6FC2DF'
   }
 
 export function initConfettiFooter(root, opts) {
-    opts = Object.assign({ density: 1, onBurst: null }, opts || {});
+    // avoid: optional () => [{ x, y, w, h }] areas (relative to root) that
+    // tissue must not rest behind, e.g. the text on the mobile footer. Pieces
+    // are placed outside them, and re-placed when the footer changes size.
+    // count: optional fixed number of pieces (number or () => number|null).
+    opts = Object.assign({ density: 1, onBurst: null, avoid: null, count: null }, opts || {});
     const field = makeCanvas(root, '0');
     const burst = makeCanvas(root, '3');
     root.insertBefore(field, root.firstChild);
@@ -72,18 +76,56 @@ export function initConfettiFooter(root, opts) {
     const ACTIVE_FOR_MS = 3000;
     let lastActive = -Infinity, activity = 0;
 
+    const avoidRects = () => (typeof opts.avoid === 'function' ? opts.avoid() || [] : []);
+
+    // True if a piece (as a circle that covers it at any rotation) at hx, hy
+    // stays clear of every avoid area, with a little breathing room.
+    function isClear(hx, hy, k, s, rects) {
+      const r = (k === 'strip' ? 0.78 : 0.58) * s, pad = 6;
+      return rects.every(({ x, y, w, h }) => {
+        const nx = Math.max(x - pad, Math.min(hx, x + w + pad));
+        const ny = Math.max(y - pad, Math.min(hy, y + h + pad));
+        return Math.hypot(hx - nx, hy - ny) >= r;
+      });
+    }
+
     function seed() {
-      const n = Math.round(Math.min(70, Math.max(16, (W * H) / 21000)) * opts.density);
+      const fixed = typeof opts.count === 'function' ? opts.count() : opts.count;
+      const n = fixed || Math.round(Math.min(70, Math.max(16, (W * H) / 21000)) * opts.density);
       const scale = Math.max(0.55, Math.min(1, W / 1200));
       const kinds = ['star', 'star', 'star', 'strip', 'strip', 'strip', 'dot'];
+      const rects = avoidRects();
       pieces = [];
       for (let i = 0; i < n; i++) {
-        const hx = -40 + Math.random() * (W + 80), hy = -40 + Math.random() * (H + 80);
-        const k = kinds[Math.floor(Math.random() * kinds.length)];
+        let hx, hy, k, s;
+        if (rects.length) {
+          // Keep-out areas (mobile): gather several valid spots and keep the
+          // one farthest from pieces already placed, so tissue spreads around
+          // all the edges and into the card's free space instead of clumping.
+          let best = null, found = 0, shrink = 1;
+          for (let tries = 0; tries < 200 && found < 12; tries++) {
+            // After every 25 misses try a slightly smaller piece.
+            if (tries && tries % 25 === 0 && !found) shrink = Math.max(0.5, shrink * 0.85);
+            const ck = kinds[Math.floor(Math.random() * kinds.length)];
+            const cs = (ck === 'strip' ? 90 + Math.random() * 90 : 80 + Math.random() * 90) * scale * shrink;
+            // Centres stay close enough that most of each piece shows.
+            const m = cs * 0.25;
+            const cx = -m + Math.random() * (W + 2 * m), cy = -m + Math.random() * (H + 2 * m);
+            if (!isClear(cx, cy, ck, cs, rects)) continue;
+            found++;
+            const spread = pieces.reduce((d, p) => Math.min(d, Math.hypot(p.hx - cx, p.hy - cy)), Infinity);
+            if (!best || spread > best.spread) best = { cx, cy, ck, cs, spread };
+          }
+          if (!best) continue; // genuinely no room left
+          hx = best.cx; hy = best.cy; k = best.ck; s = best.cs;
+        } else {
+          hx = -40 + Math.random() * (W + 80); hy = -40 + Math.random() * (H + 80);
+          k = kinds[Math.floor(Math.random() * kinds.length)];
+          s = (k === 'strip' ? 90 + Math.random() * 90 : 80 + Math.random() * 90) * scale;
+        }
         const vr0 = (Math.random() - 0.5) * 0.004;
         pieces.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: Math.random() * 6.28, vr: 0, vr0, // starts still
-          s: (k === 'strip' ? 90 + Math.random() * 90 : 80 + Math.random() * 90) * scale,
-          k, c: TISSUE[i % TISSUE.length], ph: Math.random() * 6.28, z: 0.6 + Math.random() * 0.9, a: 0.7 + Math.random() * 0.22 });
+          s, k, c: TISSUE[i % TISSUE.length], ph: Math.random() * 6.28, z: 0.6 + Math.random() * 0.9, a: 0.7 + Math.random() * 0.22 });
       }
     }
 
@@ -93,7 +135,8 @@ export function initConfettiFooter(root, opts) {
       if (!W || !H) return;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       [field, burst].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
-      if (!pieces.length || !oldW) { seed(); return; }
+      // With avoid areas the layout itself may have changed, so re-place.
+      if (!pieces.length || !oldW || avoidRects().length) { seed(); return; }
       const sx = W / oldW, sy = H / oldH;
       pieces.forEach(p => { p.hx *= sx; p.hy *= sy; p.x *= sx; p.y *= sy; });
     }
@@ -206,6 +249,9 @@ export function initConfettiFooter(root, opts) {
 
     return {
       celebrate,
+      // Re-spread the pieces, e.g. after the layout inside the footer changed.
+      refresh() { if (W && H) seed(); },
+      get pieceCount() { return pieces.length; },
       destroy() {
         cancelAnimationFrame(raf);
         if (ro) ro.disconnect();

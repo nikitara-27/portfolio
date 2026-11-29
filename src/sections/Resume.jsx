@@ -1,6 +1,7 @@
 import Footer from '../components/Footer'
 import Tag from '../components/Tag'
 import { EMAIL, LINKEDIN_URL, RESUME_PDF_URL } from '../data/contact'
+import { usePageCursor } from '../hooks/usePageCursor'
 import styles from './Resume.module.css'
 
 // Layout and copy from the Figma "Resume — web-native" frame (521:1349).
@@ -106,6 +107,7 @@ function Entry({ org, role, dates, bullets = [] }) {
 }
 
 function Resume() {
+  usePageCursor('dot')
   return (
     <>
       <main id="main" tabIndex={-1}>

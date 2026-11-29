@@ -315,6 +315,60 @@
   }
 }
 
+/* ---- Phones (< 768px): contents as a sticky, sideways-scrolling row ------
+   Sits just under the site nav (72px tall on phones) while you scroll the
+   case study, on white so text doesn't show through. Desktop is untouched. */
+@media (max-width: 767.98px) {
+  .contents {
+    position: sticky;
+    top: 72px;
+    z-index: 10;
+    gap: 0;
+    /* Full-bleed white band, content still on the page margin. */
+    margin-inline: calc(-1 * var(--page-margin));
+    padding: 6px var(--page-margin);
+    background: var(--bg-paper);
+  }
+
+  .contentsLabel {
+    display: none;
+  }
+
+  .contentsList {
+    position: relative;
+    flex-direction: row;
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    /* Soft fade on the right edge while there's more to swipe to. */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+
+  .contentsList::-webkit-scrollbar {
+    display: none;
+  }
+
+  .contentsList[data-at-end] {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .contentsList li {
+    flex: none;
+  }
+
+  .contentsLink {
+    white-space: nowrap;
+  }
+
+  /* Sections land below the nav and the sticky row when you tap a link. */
+  .section {
+    scroll-margin-top: calc(72px + 56px + 16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nextArrow {
     transition: none;

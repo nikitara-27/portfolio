@@ -44,12 +44,12 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* Cursor: the yellow favicon star, no trail. Only for precise pointers —
-   touch devices never see it and keep their normal behavior. Text fields keep
-   the I-beam. */
+/* Cursor: the yellow favicon star by default, no trail; a few pages switch to
+   a dot (below). Only for precise pointers — touch devices never see a custom
+   cursor and keep their normal behavior. Text fields keep the I-beam. */
 @media (hover: hover) and (pointer: fine) {
   html {
-    cursor: url('/cursor-star.svg') 17 16, auto;
+    cursor: url('/cursor-star.svg') 13 12, auto;
   }
 
   a,
@@ -58,7 +58,24 @@ html.lenis body {
   label,
   select,
   [role='button'] {
-    cursor: url('/cursor-star.svg') 17 16, pointer;
+    cursor: url('/cursor-star.svg') 13 12, pointer;
+  }
+
+  /* Pages that opt in with usePageCursor('dot') (case studies, Resume) get a
+     small #141414 dot instead, hotspot in the centre. */
+  html[data-cursor='dot'] {
+    cursor: url('/cursor-dot.svg') 5 5, auto;
+  }
+
+  /* Over text: the browser's own cursor (I-beam over the words), so text is
+     easy to select and copy. */
+  html[data-cursor='dot'] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, figcaption, blockquote) {
+    cursor: auto;
+  }
+
+  /* Over links and buttons the dot grows (16px) to show they're clickable. */
+  html[data-cursor='dot'] :is(a, button, summary, label, select, [role='button']) {
+    cursor: url('/cursor-dot-hover.svg') 8 8, pointer;
   }
 }
 
