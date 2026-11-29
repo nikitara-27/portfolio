@@ -1,0 +1,124 @@
+/* Figma "Gallery" (531:403): header, then masonry tiles 32px apart
+   horizontally and 48px vertically; 140px after the grid. */
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 140px;
+}
+
+/* Masonry via CSS columns: tiles flow down each column in order. */
+.masonry {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-count: 3;
+  column-gap: var(--gutter);
+}
+
+.tile {
+  margin-bottom: 48px;
+  break-inside: avoid;
+}
+
+.tileLink {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-placeholder);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 474 / 380;
+  color: var(--text-secondary);
+}
+
+/* Category pill, top-left. */
+.category {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-paper);
+  color: var(--text-primary);
+}
+
+/* "Open →", bottom-left, on hover/focus of a linked tile. */
+.open {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-paper);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+a.tileLink:hover .open,
+a.tileLink:focus-visible .open {
+  opacity: 1;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+}
+
+.description {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .masonry {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .gallery {
+    padding-bottom: 72px;
+  }
+
+  .masonry {
+    column-count: 1;
+  }
+
+  .tile {
+    margin-bottom: 40px;
+  }
+
+  .media {
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open {
+    transition: none;
+  }
+}

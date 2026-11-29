@@ -1,0 +1,131 @@
+/* Figma "Project card" (504:169): 728 wide, 480 cover, 14px stack gap
+   (plus a 6px spacer between cover and title row). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 728 / 480;
+  /* Figma has a 6px spacer between two 14px gaps → 34px to the title row. */
+  margin-bottom: 20px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-placeholder);
+  transition: transform 200ms ease;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  color: var(--text-secondary);
+}
+
+.index {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* Arrow's line height, so cards without a link (no arrow) still line up. */
+  min-height: calc(var(--type-body-size) * var(--type-body-lh));
+}
+
+.title {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.arrow {
+  color: var(--accent-link);
+  transition: transform 200ms ease;
+}
+
+.description {
+  margin: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "View case study →" pill (Figma 516:967): follows the cursor over the
+   cover, offset so it sits beside the cursor star. Hover devices only. */
+.hoverPill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-paper);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(calc(var(--x, 0px) + 16px), calc(var(--y, 0px) + 16px));
+  transition: opacity 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.card .cover:hover .hoverPill {
+    opacity: 1;
+  }
+}
+
+/* Hover (Figma note): cover lifts 4px; the arrow nudges right. Links only. */
+a.card:hover .cover,
+a.card:focus-visible .cover {
+  transform: translateY(-4px);
+}
+
+a.card:hover .arrow,
+a.card:focus-visible .arrow {
+  transform: translateX(4px);
+}
+
+@media (max-width: 720px) {
+  .cover {
+    border-radius: 20px;
+  }
+
+  .index {
+    top: 14px;
+    left: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover,
+  .arrow,
+  .hoverPill {
+    transition: none;
+  }
+}

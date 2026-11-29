@@ -1,0 +1,322 @@
+/* Figma "Case study template — FINAL" (530:297). Desktop values from the
+   1728px frame; the container supplies the 120px side margins. */
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--bg-placeholder);
+  color: var(--text-secondary);
+}
+
+/* ---- Header ---------------------------------------------------------------- */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  padding-block: 48px;
+}
+
+.back {
+  /* Taller touch target without moving anything. */
+  padding-block: 8px;
+  margin-block: -8px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.labelDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--confetti-tomato);
+}
+
+.title {
+  max-width: 1180px;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+/* Five equal columns under a rule. */
+.meta {
+  display: flex;
+  gap: 32px;
+  width: 100%;
+  margin: 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-line);
+}
+
+.metaItem {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.metaItem dt {
+  color: var(--text-secondary);
+}
+
+.metaItem dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.metaLink {
+  display: inline-block;
+  padding-block: 8px;
+  margin-block: -8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.metaLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Hero: 1488 × 820 ------------------------------------------------------ */
+.hero {
+  padding-top: 16px;
+  padding-bottom: 96px;
+}
+
+.heroImage {
+  width: 100%;
+  aspect-ratio: 1488 / 820;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+/* ---- Body: sticky contents (260) + 900px column, 120 apart ----------------- */
+.body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 900px);
+  gap: 120px;
+  align-items: start;
+  padding-bottom: 140px;
+}
+
+.contents {
+  position: sticky;
+  top: calc(var(--nav-height) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contentsLabel {
+  margin: 0 0 -7px; /* offsets the first link's top padding */
+  color: var(--text-secondary);
+}
+
+.contentsList {
+  display: flex;
+  flex-direction: column;
+  /* Spacing comes from the links' own padding, so each link's touch area
+     covers the gap (same 39px pitch as Figma). */
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contentsLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 7px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.contentsLink:hover {
+  color: var(--text-primary);
+}
+
+.contentsDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-line);
+}
+
+/* Current section: black text, tomato dot. */
+.contentsLink[aria-current='true'] {
+  color: var(--text-primary);
+}
+
+.contentsLink[aria-current='true'] .contentsDot {
+  background: var(--confetti-tomato);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 96px;
+}
+
+/* Each section: rule above, 28px, then 24px between its blocks. */
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-line);
+  scroll-margin-top: calc(var(--nav-height) + 24px);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.sectionNumber {
+  color: var(--text-secondary);
+}
+
+/* ---- Next project ----------------------------------------------------------- */
+.next {
+  padding-bottom: 120px;
+}
+
+.nextLink {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-line);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.nextCover {
+  flex: none;
+  width: 320px;
+  height: 200px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+.nextText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nextLabel,
+.nextTitle {
+  color: var(--text-secondary);
+}
+
+.nextDescription {
+  max-width: 900px;
+}
+
+.nextArrow {
+  flex: none;
+  color: var(--accent-link);
+  transition: transform 200ms ease;
+}
+
+.nextLink:hover .nextArrow {
+  transform: translateX(4px);
+}
+
+/* ---- Smaller screens -------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .meta {
+    flex-wrap: wrap;
+    row-gap: 24px;
+  }
+
+  .metaItem {
+    flex: 1 1 200px;
+  }
+
+  /* Contents list sits above the column instead of beside it. */
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .contents {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .header {
+    gap: 20px;
+    padding-block: 24px 32px;
+  }
+
+  /* Meta in two columns. */
+  .metaItem {
+    flex: 1 1 calc(50% - 16px);
+  }
+
+  .hero {
+    padding-top: 0;
+    padding-bottom: 56px;
+  }
+
+  .heroImage {
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+  }
+
+  .body {
+    padding-bottom: 72px;
+  }
+
+  .column {
+    gap: 64px;
+  }
+
+  .next {
+    padding-bottom: 72px;
+  }
+
+  .nextLink {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .nextCover {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nextArrow {
+    transition: none;
+  }
+}

@@ -1,0 +1,126 @@
+/* Figma "Landing — FINAL (A)" (516:798). Desktop values from the 1728px
+   frame; the container supplies the 120px side margins. */
+
+/* ---- Work ---------------------------------------------------------------- */
+.work {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 96px;
+  scroll-margin-top: var(--nav-height);
+}
+
+/* 2 per row; 72px between rows, 32px between columns. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 72px var(--gutter);
+}
+
+/* ---- Where I've been ------------------------------------------------------ */
+.experience {
+  padding-bottom: 120px;
+}
+
+.experienceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px 72px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-line);
+}
+
+.experienceLabel {
+  flex: none;
+  width: 200px;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.experienceList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 72px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experienceItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.experienceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.role {
+  color: var(--text-secondary);
+}
+
+/* 52px logos. */
+.logo {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.logoFigma img {
+  position: absolute;
+  top: -33.38%;
+  left: -33.38%;
+  width: 166.75%;
+  max-width: none;
+  height: 166.75%;
+}
+
+/* Black circle with the white BostonHacks mark (Figma 518:1215). */
+.logoBostonHacks {
+  background: #000;
+}
+
+.logoBostonHacks img {
+  position: absolute;
+  top: 12.1px;
+  left: 11.73px;
+  width: 28.548px;
+  height: 24.43px;
+  object-fit: cover;
+}
+
+/* ---- Smaller screens ------------------------------------------------------ */
+@media (max-width: 720px) {
+  .work {
+    padding-bottom: 72px;
+  }
+
+  /* 1 per row on mobile. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .experience {
+    padding-bottom: 72px;
+  }
+
+  .experienceLabel {
+    width: 100%;
+  }
+
+  .experienceList {
+    flex-direction: column;
+    gap: 20px;
+  }
+}

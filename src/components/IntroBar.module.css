@@ -1,0 +1,66 @@
+/* Figma "Intro bar": 56px top and bottom, statement 980 wide, facts
+   aligned to the bottom-right. */
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: 56px;
+}
+
+.statement {
+  flex: 0 1 980px;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.facts {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-primary);
+}
+
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* One confetti dot per fact, centred on the first line (so it stays put when
+   a fact wraps on narrow screens). */
+.factDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: calc(var(--type-body-sm-size) * var(--type-body-sm-lh) / 2 - 4px);
+  border-radius: 50%;
+}
+
+@media (max-width: 1024px) {
+  .intro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .statement {
+    flex: none;
+    max-width: 980px;
+  }
+}
+
+@media (max-width: 720px) {
+  .intro {
+    gap: 24px;
+    padding-block: 32px 40px;
+  }
+
+  .fact {
+    white-space: normal;
+  }
+}

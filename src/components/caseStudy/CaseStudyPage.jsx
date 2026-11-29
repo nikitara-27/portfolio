@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import Footer from '../Footer'
+import { getLenis } from '../../lib/lenis'
+import styles from './CaseStudyPage.module.css'
+
+// Figma "Case study template — FINAL" (530:297): header (back link, label,
+// headline, meta row), full-width hero, then a sticky contents list beside a
+// ~900px column of numbered sections, a Next project link and the footer.
+//
+// sections: [{ id, title, content }] — numbered 01, 02, … automatically.
+// meta: [{ label, value, href? }]
+// hero: { src, alt } (omit for the #F2F2F0 placeholder)
+// next: { href, title, description, image, imageAlt }
+function CaseStudyPage({ label, title, meta = [], hero, sections, next }) {
+  const activeId = useActiveSection(sections)
+
+  const goTo = (e, id) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    e.preventDefault()
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const lenis = getLenis()
+    // Lenis honours the section's scroll-margin-top (clears the sticky nav).
+    if (lenis) lenis.scrollTo(el, { immediate: reduce })
+    else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
+    history.replaceState(null, '', `#${id}`)
+  }
+
+  return (
+    <>
+      <main>
+        <header className={`container ${styles.header}`}>
+          <Link to="/" className={`${styles.back} t-body-sm`}>
+            ← All work
+          </Link>
+          <p className={`${styles.label} t-label`}>
+            <span className={styles.labelDot} aria-hidden="true" />
+            Case study · {label}
+          </p>
+          <h1 className={`${styles.title} t-display`}>{title}</h1>
+          <dl className={styles.meta}>
+            {meta.map(({ label: name, value, href }) => (
+              <div key={name} className={styles.metaItem}>
+                <dt className="t-label">{name}</dt>
+                <dd className="t-ui">
+                  {href ? (
+                    <a href={href} target="_blank" rel="noreferrer" className={styles.metaLink}>
+                      {value} <span aria-hidden="true">→</span>
+                    </a>
+                  ) : (
+                    value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </header>
+
+        <div className={`container ${styles.hero}`}>
+          {hero ? (
+            <img src={hero.src} alt={hero.alt} className={styles.heroImage} fetchPriority="high" />
+          ) : (
+            <div className={`${styles.heroImage} ${styles.placeholder} t-body-sm`}>Hero mockup</div>
+          )}
+        </div>
+
+        <div className={`container ${styles.body}`}>
+          <nav className={styles.contents} aria-label="Contents">
+            <p className={`${styles.contentsLabel} t-label`}>Contents</p>
+            <ol className={styles.contentsList}>
+              {sections.map(({ id, title: sectionTitle }) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    className={`${styles.contentsLink} t-body-sm`}
+                    aria-current={activeId === id ? 'true' : undefined}
+                    onClick={(e) => goTo(e, id)}
+                  >
+                    <span className={styles.contentsDot} aria-hidden="true" />
+                    {sectionTitle}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div className={styles.column}>
+            {sections.map(({ id, title: sectionTitle, content }, i) => (
+              <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+                <h2 id={`${id}-title`} className={styles.sectionHeading}>
+                  <span className={`${styles.sectionNumber} t-card`}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="t-h2">{sectionTitle}</span>
+                </h2>
+                {content}
+              </section>
+            ))}
+          </div>
+        </div>
+
+        {next && (
+          <div className={`container ${styles.next}`}>
+            <Link to={next.href} className={styles.nextLink}>
+              {next.image ? (
+                <img src={next.image} alt="" className={styles.nextCover} loading="lazy" />
+              ) : (
+                <span className={`${styles.nextCover} ${styles.placeholder} t-body-sm`}>Cover</span>
+              )}
+              <span className={styles.nextText}>
+                <span className={`${styles.nextLabel} t-label`}>Next project</span>
+                <span className={`${styles.nextTitle} t-card`}>{next.title}</span>
+                <span className={`${styles.nextDescription} t-h2`}>{next.description}</span>
+              </span>
+              <span className={`${styles.nextArrow} t-h2`} aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </div>
+        )}
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+// The section nearest the top of the viewport (below the sticky nav) is the
+// current one in the contents list.
+function useActiveSection(sections) {
+  const [activeId, setActiveId] = useState(sections[0]?.id)
+
+  useEffect(() => {
+    const els = sections.map(({ id }) => document.getElementById(id)).filter(Boolean)
+    const update = () => {
+      const line = window.innerHeight * 0.3
+      let current = els[0]?.id
+      for (const el of els) {
+        if (el.getBoundingClientRect().top <= line) current = el.id
+      }
+      setActiveId(current)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [sections])
+
+  return activeId
+}
+
+export default CaseStudyPage

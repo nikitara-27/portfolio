@@ -1,0 +1,220 @@
+/* Figma "Resume — web-native" (521:1349). Desktop values from the 1728px
+   frame; the container supplies the 120px side margins. */
+
+/* ---- Header: name + contact left, Download PDF right ---------------------- */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 64px;
+  padding-bottom: 56px;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+/* "Product designer · Boston, MA · …" — the dots come from CSS. */
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.contact > :not(:last-child)::after {
+  content: '·';
+  margin-inline: 8px;
+}
+
+.contact a {
+  /* Taller touch target without moving the line. */
+  padding-block: 3px;
+  margin-block: -3px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.contact a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.download {
+  flex: none;
+  padding: 14px 26px;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-paper);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ---- Body: sections with a rule above, label column + content ------------- */
+.body {
+  padding-bottom: 140px;
+}
+
+.section {
+  display: flex;
+  align-items: flex-start;
+  gap: 48px;
+  padding-block: 40px;
+  border-top: 1px solid var(--border-line);
+}
+
+/* 260px label column: one confetti dot + mono caps label. */
+.label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.labelDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.entries {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entryHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Org (H3) and role (Body, grey) on one baseline-aligned line. */
+.entryTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 12px;
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: inherit;
+}
+
+.role {
+  color: var(--text-secondary);
+}
+
+.dates {
+  flex: none;
+  margin: 0;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-family: var(--font-sans);
+  font-size: var(--type-ui-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--type-ui-lh);
+}
+
+.dash {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.bulletText {
+  max-width: 960px;
+  color: var(--text-primary);
+}
+
+.skills {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Smaller screens ------------------------------------------------------ */
+@media (max-width: 1024px) {
+  .section {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .label {
+    width: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 32px;
+    padding-bottom: 40px;
+  }
+
+  /* Room between wrapped contact lines so the links' touch areas don't
+     overlap. */
+  .contact {
+    row-gap: 6px;
+  }
+
+  .body {
+    padding-bottom: 72px;
+  }
+
+  .section {
+    padding-block: 32px;
+  }
+
+  .entries {
+    gap: 32px;
+  }
+
+  /* Dates move under the title. */
+  .entryHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getLenis } from '../lib/lenis'
 
 function scrollToCaseStudies() {
-  const el = document.getElementById('case-studies')
+  const el = document.getElementById('work')
   if (!el) return
   // Forces every ScrollTrigger instance to recompute against the
   // freshly-mounted Landing page, otherwise stale cached positions from
@@ -25,7 +25,7 @@ function scrollToCaseStudies() {
   }
 }
 
-// A plain `to="/#case-studies"` Link only re-scrolls when the hash string
+// A plain `to="/#work"` Link only re-scrolls when the hash string
 // itself changes, so clicking "Work" a second time (hash already set from
 // the first click) would silently do nothing. This scrolls explicitly on
 // every click regardless of prior navigation state.
@@ -44,9 +44,9 @@ export function useWorkLinkHandler() {
       scrollToCaseStudies()
     } else {
       // Route state (rather than a hash) tells ScrollToTop where to land
-      // once Landing has mounted, and doesn't leave a stale "#case-studies"
+      // once Landing has mounted, and doesn't leave a stale "#work"
       // in the URL if the user later navigates elsewhere from here.
-      navigate('/', { state: { scrollTargetId: 'case-studies' } })
+      navigate('/', { state: { scrollTargetId: 'work' } })
     }
   }
 }

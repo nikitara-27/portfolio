@@ -1,172 +1,143 @@
-import { useEffect, useState } from 'react'
-import { FiArrowUpRight } from 'react-icons/fi'
-import photo from '../assets/images/niki-taradash1.jpg'
-import catIcon from '../assets/icons/cat-sit.svg'
-import matchaIcon from '../assets/icons/matcha-latte.svg'
-import cableCarIcon from '../assets/icons/cable-car.png'
-import DraggableSticker, { STICKER_HINT_SEEN_KEY } from '../components/DraggableSticker'
-import Footer from './Footer'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Footer from '../components/Footer'
+import SectionHeader from '../components/SectionHeader'
+import portrait from '../assets/images/niki-taradash1.jpg'
 import styles from './About.module.css'
 
-// Served as-is from /public (not imported from src/assets) so it keeps a
-// stable, unhashed URL to link to directly rather than going through
-// Vite's asset pipeline.
-const RESUME_PDF_URL = '/niki-taradash-resume.pdf'
-
-const BODY_PARAGRAPHS = [
-  'I am a senior graphic design and advertising dual-degree student at Boston University.',
-  'Looking back on my childhood, I’d spend a month in Japan every summer attending the local elementary and middle school. Not only did that experience provide the ground work to my identity, but also an understanding of the simplicity and intentionality of Japanese design.',
-  'As a product designer, I bring that practice into my work. When designing for users and thinking through their needs for functionality and usability, there is no room for clutter. Looking ahead, I want every product I build to feel like it was made with the same care.',
-]
-
-const FACTS = [
-  { icon: catIcon, alt: 'My cat, Gwen, sitting', rotation: -7, bubbleText: 'i love cats' },
-  { icon: matchaIcon, alt: 'A matcha latte', rotation: 4, bubbleText: 'matcha lattes fuel me' },
+// Copy from the Figma "About — FINAL (option 1 + journey)" frame (519:1201).
+// Photos aren't added yet, so every chapter shows the #F2F2F0 placeholder.
+const CHAPTERS = [
   {
-    icon: cableCarIcon,
-    alt: 'A San Francisco cable car',
-    rotation: -3,
-    bubbleText: 'Bay Area native',
-    // cable-car.png has a lot of transparent padding above the artwork
-    // itself (~29% of its 1800px canvas — the car sits low in its die-cut
-    // canvas), so the default bubble gap reads as floating far away — pull
-    // it in to compensate. Measured directly (canvas alpha scan), not
-    // eyeballed: at the icon's rendered 180px size that's ~52px of empty
-    // space, so this is set to land the bubble ~20px above the actual
-    // artwork rather than the image box's own (mostly-empty) top edge.
-    bubbleGap: -32,
+    title: 'Summers in Japan',
+    text: 'Local school every summer taught me how much care lives in everyday things.',
   },
+  {
+    title: 'Collector era',
+    text: 'Stationery, stickers, confetti — I’ve always gravitated to small, delightful things.',
+  },
+  { title: 'Graphic design @ BU', text: 'Type, layout and print. Learning to make things intentional.' },
+  { title: 'Intro to web design', text: 'The class that pulled me toward interfaces and the people using them.' },
+  { title: 'Spark!, BostonHacks & internships', text: 'Designing for real users, clients and teams.' },
+  { title: 'Next', text: 'Looking for my first product design role — new grad 2027.', isNext: true },
 ]
 
-// company/role are kept as separate fields (rather than one preformatted
-// string) so the "Company — Role" em-dash join (see ExperienceEntry below)
-// lives in one place rather than being baked into six strings.
-const EXPERIENCE = [
-  { company: 'Figma', role: 'Campus Leader', dates: '2026 – present' },
-  { company: 'Bendi Wellness', role: 'Product Design Intern', dates: '2026 – present' },
-  { company: 'BU Law', role: 'UX Design Intern', dates: '2026 – present' },
-  { company: 'BostonHacks', role: 'Co-Head of Design', dates: '2026 – present' },
-  { company: 'ULI: Homeward', role: 'Student UX Designer | BU Spark! UX Design Practicum', dates: '2026' },
-  { company: 'Japanese Student Association', role: 'VP of Marketing', dates: '2025 – 2026' },
-]
+// Side-scrolling chapter track with ←/→ buttons. Each button is dark while it
+// can move and turns light (disabled) at that end, as in Figma.
+function JourneyTrack() {
+  const trackRef = useRef(null)
+  const [atStart, setAtStart] = useState(true)
+  const [atEnd, setAtEnd] = useState(false)
 
-function ResumeButton({ className }) {
-  return (
-    <a
-      href={RESUME_PDF_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${styles.resumeButton} ${className} body-m`}
-    >
-      Download Resume (PDF)
-      <FiArrowUpRight className={styles.resumeButtonArrow} />
-    </a>
-  )
-}
+  const update = useCallback(() => {
+    const el = trackRef.current
+    if (!el) return
+    setAtStart(el.scrollLeft <= 1)
+    setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
+  }, [])
 
-// Experience's own entry format — bold "Company — Role" line, muted date
-// line below, no logo.
-function ExperienceEntry({ company, role, dates }) {
+  useEffect(() => {
+    const el = trackRef.current
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      el.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [update])
+
+  const step = (direction) => {
+    const el = trackRef.current
+    const panel = el.firstElementChild
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollBy({ left: direction * (panel.offsetWidth + gap), behavior: reduce ? 'auto' : 'smooth' })
+  }
+
   return (
-    <div className={styles.experienceEntry}>
-      <h3 className={styles.experienceTitle}>
-        {company} — {role}
-      </h3>
-      <p className={styles.experienceDate}>{dates}</p>
-    </div>
+    <>
+      <div className={styles.journeyHeader}>
+        <div className={styles.journeyIntro}>
+          <h3 className={`${styles.journeyTitle} t-h1`}>Connecting the dots</h3>
+          <p className={`${styles.journeySubtitle} t-ui`}>
+            How a kid with a sticker collection became a product designer. Scroll sideways →
+          </p>
+        </div>
+        <div className={styles.controls}>
+          <button
+            type="button"
+            className={styles.control}
+            aria-label="Previous chapter"
+            aria-controls="journey-track"
+            disabled={atStart}
+            onClick={() => step(-1)}
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            className={styles.control}
+            aria-label="Next chapter"
+            aria-controls="journey-track"
+            disabled={atEnd}
+            onClick={() => step(1)}
+          >
+            →
+          </button>
+        </div>
+      </div>
+
+      {/* Focusable so keyboard users can scroll it with the arrow keys. */}
+      <ol
+        id="journey-track"
+        ref={trackRef}
+        className={styles.track}
+        tabIndex={0}
+        aria-label="Design journey chapters"
+        data-lenis-prevent-wheel
+      >
+        {CHAPTERS.map(({ title, text, isNext }, i) => (
+          <li key={title} className={styles.panel}>
+            <div className={styles.connector} aria-hidden="true">
+              <span className={`${styles.dot} ${isNext ? styles.dotNext : ''}`} />
+              <span className={styles.line} />
+            </div>
+            <span className={`${styles.chapter} t-tag`}>Ch. {i + 1}</span>
+            <div className={`${styles.photo} t-body-sm`}>Photo</div>
+            <h4 className={`${styles.panelTitle} t-h3`}>{title}</h4>
+            <p className={`${styles.panelText} t-body-sm`}>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </>
   )
 }
 
 function About() {
-  // Lazy initializer runs synchronously during render — before any of the
-  // three sticker instances' own effects fire — so all three read the same
-  // pre-this-page-view value instead of racing to flip it themselves and
-  // disagreeing about whether this is "the" first visit.
-  const [showDragHint] = useState(() => {
-    try {
-      return localStorage.getItem(STICKER_HINT_SEEN_KEY) == null
-    } catch {
-      // Storage blocked (private mode, disabled) — just skip the hint
-      // rather than risk it reappearing every visit.
-      return false
-    }
-  })
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STICKER_HINT_SEEN_KEY, '1')
-    } catch {
-      // Nothing to do if storage isn't writable — worst case the hint
-      // shows again next visit.
-    }
-  }, [])
-
   return (
     <>
-      <section className={styles.about}>
-        <div className={styles.inner}>
-          <h1 className={styles.title}>About Me</h1>
-
-          <div className={styles.intro}>
-            <div className={styles.photoFrame}>
-              <img
-                src={photo}
-                className={styles.photo}
-                alt="Niki Taradash"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                width="280"
-                height="380"
-              />
-            </div>
-            <div className={styles.introText}>
-              <h3 className={styles.greeting}>Hi! My name is Niki.</h3>
-              {BODY_PARAGRAPHS.map((paragraph) => (
-                <p key={paragraph} className={styles.body}>
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+      <main>
+        <section className={`container ${styles.hero}`}>
+          <div className={styles.heroText}>
+            <h1 className={styles.niki}>
+              <img src="/assets/niki-script-white.gif" alt="Niki" width="720" height="290" className={styles.nikiImg} />
+            </h1>
+            <p className={`${styles.statement} t-h1`}>
+              I’m a product designer who believes the small details are where delight lives.
+            </p>
+            <p className={`${styles.bio} t-body`}>
+              I study graphic design and advertising at Boston University (’27). Summers in Japan as a kid taught me
+              how much simplicity and intention can do — and I bring that into every interface I design.
+            </p>
           </div>
+          <img src={portrait} alt="Portrait of Niki Taradash" className={styles.portrait} width="520" height="660" />
+        </section>
 
-          {/* Mobile-only: closes out the About Me blurb, right where the
-              button reads as a call-to-action for it — the same button
-              also renders (desktop/tablet only) inline next to "Experience"
-              below, toggled via CSS rather than duplicated logic. */}
-          <ResumeButton className={styles.resumeButtonStandalone} />
-
-          <div className={styles.entrySection}>
-            <div className={styles.entrySectionHeader}>
-              <h2 className={styles.entrySectionTitle}>Experience</h2>
-              <ResumeButton className={styles.resumeButtonInline} />
-            </div>
-            <div className={styles.experienceList}>
-              {EXPERIENCE.map((entry) => (
-                <ExperienceEntry key={`${entry.company}-${entry.role}`} {...entry} />
-              ))}
-            </div>
-          </div>
-
-          <h2 className={styles.factsTitle}>A few things that define me beyond design</h2>
-
-          <div className={styles.facts}>
-            {FACTS.map((fact) => (
-              <DraggableSticker
-                key={fact.alt}
-                src={fact.icon}
-                alt={fact.alt}
-                rotation={fact.rotation}
-                bubbleText={fact.bubbleText}
-                bubbleGap={fact.bubbleGap}
-                className={styles.factIcon}
-                showDragHint={showDragHint}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
+        <section className={`container ${styles.journey}`} aria-labelledby="journey-label">
+          <SectionHeader id="journey-label">My design journey</SectionHeader>
+          <JourneyTrack />
+        </section>
+      </main>
       <Footer />
     </>
   )

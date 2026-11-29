@@ -1,0 +1,9 @@
+.tag {
+  display: inline-block;
+  /* Figma: 6px / 14px padding plus the 1px border → 31px tall in cards. */
+  padding: 6px 14px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  white-space: nowrap;
+}

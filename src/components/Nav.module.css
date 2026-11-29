@@ -1,290 +1,208 @@
-/* Standard sticky bar, edge-to-edge — desktop/tablet. Frosted-glass: a
-   light, semi-transparent white tint plus a blur so it reads as glass
-   rather than a plain tinted overlay, while page content stays visible
-   (softened) scrolling behind it. */
+/* Figma "Nav" (531:603): 96px tall, white, wordmark left, links right. */
 .nav {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
+  z-index: 50;
+  background: var(--bg-paper);
+}
+
+.inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1rem 2rem;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  height: var(--nav-height);
 }
 
-.left {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-/* Padding/negative-margin pairing (matching .link below) just widens the
-   click target around the wordmark without shifting surrounding layout —
-   no background here, since hovering only recolors .wordmark itself (see
-   .homeButton:hover .wordmark below), not a pill like Work/Play/About. */
-.homeButton {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  padding: 0.25rem 0.6rem;
-  margin: -0.25rem -0.6rem;
-  border-radius: 999px;
-}
-
-.iconButton {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #f5f1ea;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text);
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.iconButton:hover {
-  background: var(--color-accent-green-hover);
-  color: #ffffff;
-}
-
-.iconButton svg {
-  width: 15px;
-  height: 15px;
-}
-
-/* Black by default; .homeButton:hover below recolors it to
-   --color-accent-green (#425c2f — the same token WorkCard's .tag pills
-   use), the only cue that it's clickable (no pill, unlike Work/Play/About). */
 .wordmark {
-  font-family: var(--font-family);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-h4);
-  color: var(--color-text);
+  color: var(--text-primary);
+  text-decoration: none;
   white-space: nowrap;
-  transition: color 0.18s ease;
-}
-
-.homeButton:hover .wordmark {
-  color: var(--color-accent-green);
 }
 
 .links {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .link {
-  font-family: var(--font-family);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-h4);
-  color: var(--color-text);
-  text-decoration: none;
-  padding: 0.25rem 0.6rem;
-  margin: -0.25rem -0.6rem;
-  border-radius: 999px;
-  background: transparent;
-  transition:
-    color 0.18s ease,
-    background-color 0.18s ease;
-}
-
-/* Active (the current page's own link) gets the identical treatment as
-   hover, rather than just the pill with no color change — the two read as
-   the same "this is where you are/could go" cue. */
-.link:hover,
-.link.active {
-  color: var(--color-accent-green);
-  background: var(--color-divider);
-}
-
-/* Mobile-only wordmark — centered in the bar independent of the
-   hamburger's own position (see .nav's flex layout under the mobile media
-   query below), hidden entirely above that breakpoint alongside it. */
-.mobileWordmark {
-  display: none;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.hamburger {
-  display: none;
   position: relative;
-  z-index: 11;
-  width: 26px;
-  height: 20px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  flex-shrink: 0;
+  display: inline-block;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.hamburgerLine {
+/* Active-page confetti dot, 7px, centered 7.6px under the label (Figma:
+   dot top 40.5 in the links row, label bottom 32.9). */
+.link[aria-current='page']::after {
+  content: '';
   position: absolute;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-text);
+  top: calc(100% + 7.6px);
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--confetti-tomato);
+  transform: translateX(-50%);
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.resume {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 1.5px solid var(--text-primary);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
   transition:
-    transform 0.25s ease,
-    opacity 0.25s ease,
-    top 0.25s ease;
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
-.hamburgerLine:nth-child(1) {
-  top: 0;
+.resume:hover,
+.resume[aria-current='page'] {
+  background: var(--text-primary);
+  color: var(--bg-paper);
 }
 
-.hamburgerLine:nth-child(2) {
-  top: 9px;
-}
-
-.hamburgerLine:nth-child(3) {
-  top: 18px;
-}
-
-.hamburgerOpen .hamburgerLine:nth-child(1) {
-  top: 9px;
-  transform: rotate(45deg);
-}
-
-.hamburgerOpen .hamburgerLine:nth-child(2) {
-  opacity: 0;
-}
-
-.hamburgerOpen .hamburgerLine:nth-child(3) {
-  top: 9px;
-  transform: rotate(-45deg);
-}
-
-.mobileMenu {
+/* Menu toggle — mobile only. */
+.menuButton {
   display: none;
+  padding: 8px 18px;
+  border: 1.5px solid var(--text-primary);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-primary);
+}
+
+/* ---- Mobile layout -------------------------------------------------------
+   The bar shows only the wordmark + Menu. Applies at ≤720px, or always when
+   the preview pins data-layout="mobile"; never with data-layout="desktop". */
+.nav[data-layout='mobile'] .inner {
+  height: 72px;
+}
+
+.nav[data-layout='mobile'] .desktopNav {
+  display: none;
+}
+
+.nav[data-layout='mobile'] .menuButton {
+  display: inline-block;
 }
 
 @media (max-width: 720px) {
-  /* Edge-to-edge bar, same as desktop/tablet but full-width and with both
-     .left and .links hidden (the wordmark/hamburger below replace them;
-     the icons move into .mobileMenu below). space-between puts
-     .mobileWordmark (the only other in-flow child left once .left/.links
-     are hidden) at the left edge and keeps .hamburger at the right, its
-     existing spot. */
-  .nav {
-    justify-content: space-between;
+  .nav:not([data-layout='desktop']) .inner {
+    height: 72px;
   }
 
-  .left,
-  .links {
+  .nav:not([data-layout='desktop']) .desktopNav {
     display: none;
   }
 
-  .mobileWordmark {
-    display: block;
+  .nav:not([data-layout='desktop']) .menuButton {
+    display: inline-block;
   }
+}
 
-  /* Redundant with .wordmark's own default color now, but kept explicit —
-     mobile's wordmark never hovers (there's no .homeButton:hover to recolor
-     it), so it should never pick up desktop/tablet's hover-green regardless
-     of how the shared rule's default happens to be defined. */
-  .mobileWordmark .wordmark {
-    color: var(--color-text);
-  }
+/* ---- Open menu: full-screen modal dialog ---------------------------------
+   Opened with showModal(), so it renders in the browser's top layer, above
+   everything, whatever the parents' overflow/transform/z-index. */
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  overscroll-behavior: contain;
+}
 
-  .hamburger {
-    display: block;
-  }
+.dialog:not([open]) {
+  display: none;
+}
 
-  /* Hides the header's own wordmark while the menu is open — visibility
-     (not display: none) keeps its layout space intact, matching the
-     hamburger's own fixed position regardless of menu state. */
-  .navMenuOpen .mobileWordmark {
-    visibility: hidden;
-  }
+.dialog::backdrop {
+  background: var(--bg-paper);
+}
 
-  /* backdrop-filter on .nav (like transform/filter) establishes a new
-     containing block for position: fixed descendants — without dropping
-     it here, .mobileMenu's inset: 0 resolves against .nav's own ~66px
-     box instead of the real viewport, capping the "full-screen" panel to
-     the header's height. Harmless to drop while open: .mobileMenu's own
-     background fully covers .nav visually at that point anyway. */
-  .navMenuOpen {
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+/* The panel fills whatever holds it: the dialog, or a preview frame. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg-paper);
+}
 
-  /* Full-screen overlay instead of a dropdown — position: fixed + inset: 0
-     covers the header too. z-index: 9 sits below .hamburger's 11, so the
-     X stays visible and clickable on top of it. Light-opacity tan glass
-     — .mobileLink/.mobileLinkActive's dark text needs to stay readable
-     over it, not stand out against a solid fill. */
-  .mobileMenu {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    inset: 0;
-    z-index: 9;
-    gap: 1rem;
-    background: rgba(var(--color-muted-rgb), 0.15);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    opacity: 0;
-    transform: scale(0.96);
-    pointer-events: none;
-    transition:
-      opacity 0.25s ease,
-      transform 0.25s ease;
-  }
+/* Same 72px bar as the closed mobile nav, so Close sits where Menu was. */
+.panelBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding-inline: var(--page-margin);
+}
 
-  .mobileMenuOpen {
-    opacity: 1;
-    transform: scale(1);
-    pointer-events: auto;
-  }
+/* The panel's Close button always shows (it reuses the Menu button look). */
+.panelBar .menuButton {
+  display: inline-block;
+}
 
-  .mobileLink {
-    font-family: var(--font-family);
-    font-weight: var(--font-weight-semibold);
-    font-size: var(--font-size-h3);
-    color: var(--color-text);
-    text-decoration: none;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  }
+.panelNav {
+  padding: 24px var(--page-margin) 40px;
+}
 
-  .mobileLink:last-child {
-    border-bottom: none;
-  }
+.panelLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .mobileLinkActive {
-    color: var(--color-accent-green);
-  }
+.panelLink {
+  position: relative;
+  display: inline-block;
+  color: var(--text-primary);
+  text-decoration: none;
+}
 
-  /* Email/LinkedIn, moved here from the header bar — sits below "About"
-     in the expanded menu list, reusing the same .iconButton circles the
-     desktop/tablet bar uses. */
-  .mobileIconRow {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 0.5rem;
+/* Active-page dot sits to the right of the label in the stacked list. */
+.panelLink[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 12px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--confetti-tomato);
+  transform: translateY(-50%);
+}
+
+.panelResumeItem {
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume {
+    transition: none;
   }
 }

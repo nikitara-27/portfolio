@@ -1,0 +1,40 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-line);
+}
+
+.heading {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Outlined pills; the selected one fills black. (Figma draws the selected
+   pill without a border — all pills keep one so they don't change size.) */
+.filter {
+  padding: 8px 16px;
+  border: 1.2px solid var(--border-line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-primary);
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-paper);
+}
+
+.filter:not([aria-pressed='true']):hover {
+  border-color: var(--text-primary);
+}

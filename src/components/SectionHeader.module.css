@@ -1,0 +1,27 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sparkle {
+  flex: none;
+}
+
+.label {
+  margin: 0;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* Dotted rule: 2px round dots every 10px in border/line. Drawn with a
+   repeating gradient (rather than stretching the Figma SVG) so the dots stay
+   round at any width. */
+.rule {
+  flex: 1;
+  min-width: 1px;
+  height: 2px;
+  background-image: radial-gradient(circle, var(--border-line) 1px, transparent 1.2px);
+  background-size: 10px 2px;
+  background-repeat: repeat-x;
+}
