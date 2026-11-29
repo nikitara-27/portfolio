@@ -24,9 +24,8 @@ function Footer() {
     <footer ref={footerRef} className={styles.footer}>
       <div className={styles.film}>
         <RhinestoneGif
-          gif="/assets/say-hi-transparent.gif"
-          still="/assets/say-hi-still.png"
-          duration={4500}
+          gif="/assets/say-hi-once.gif"
+          final="/assets/say-hi-final.png"
           alt="Say hi!"
           width="214"
           height="110"

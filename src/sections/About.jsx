@@ -122,9 +122,8 @@ function About() {
           <div className={styles.heroText}>
             <h1 className={styles.niki}>
               <RhinestoneGif
-                gif="/assets/niki-script-white.gif"
-                still="/assets/niki-script-still.png"
-                duration={4500}
+                gif="/assets/niki-script-once.gif"
+                final="/assets/niki-script-final.png"
                 alt="Niki"
                 width="720"
                 height="290"
