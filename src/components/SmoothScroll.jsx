@@ -8,6 +8,12 @@ gsap.registerPlugin(ScrollTrigger)
 
 function SmoothScroll() {
   useEffect(() => {
+    // Smooth (eased) scrolling is motion: skip it entirely for people who've
+    // asked for reduced motion, leaving the browser's normal scrolling.
+    // Everything that scrolls the page falls back to native scrolling when
+    // getLenis() is null.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+
     const lenis = new Lenis({
       duration: 1.4,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),

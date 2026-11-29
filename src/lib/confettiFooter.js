@@ -11,7 +11,12 @@
  * with position: relative (the "film"), so it sits above the confetti canvas.
  * Interactions: cursor / finger pushes the tissue aside, it drifts back;
  * click or tap anywhere = celebration burst; phone tilt slides the tissue
- * (first tap asks for motion access on iPhone). Respects prefers-reduced-motion.
+ * (first tap asks for motion access on iPhone).
+ *
+ * Motion: the idle drift only runs while someone is interacting with the
+ * footer (pointer over it, or a touch in the last few seconds), so nothing
+ * moves on its own indefinitely (WCAG 2.2.2). With prefers-reduced-motion the
+ * tissue is completely still: no drift, no push, no tilt and no burst.
  */
 const TISSUE = ['#E5655B', '#86C76F', '#5F82DA', '#F1D54E', '#E39BC8', '#6FC2DF', '#D93F3A', '#5DAE5E', '#D9D6CF'];
 
@@ -63,6 +68,9 @@ export function initConfettiFooter(root, opts) {
     const ptr = { x: -9999, y: -9999, on: false };
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
     let tiltAsked = false;
+    // Idle drift eases in while interacting and back out when it stops.
+    const ACTIVE_FOR_MS = 3000;
+    let lastActive = -Infinity, activity = 0;
 
     function seed() {
       const n = Math.round(Math.min(70, Math.max(16, (W * H) / 21000)) * opts.density);
@@ -73,7 +81,7 @@ export function initConfettiFooter(root, opts) {
         const hx = -40 + Math.random() * (W + 80), hy = -40 + Math.random() * (H + 80);
         const k = kinds[Math.floor(Math.random() * kinds.length)];
         const vr0 = (Math.random() - 0.5) * 0.004;
-        pieces.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: Math.random() * 6.28, vr: vr0, vr0,
+        pieces.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: Math.random() * 6.28, vr: 0, vr0, // starts still
           s: (k === 'strip' ? 90 + Math.random() * 90 : 80 + Math.random() * 90) * scale,
           k, c: TISSUE[i % TISSUE.length], ph: Math.random() * 6.28, z: 0.6 + Math.random() * 0.9, a: 0.7 + Math.random() * 0.22 });
       }
@@ -106,7 +114,7 @@ export function initConfettiFooter(root, opts) {
       tilt.ty = c(((e.beta == null ? 45 : e.beta) - 45) / 25);
     }
     function askTilt() {
-      if (tiltAsked) return; tiltAsked = true;
+      if (reduced || tiltAsked) return; tiltAsked = true;
       const DOE = window.DeviceOrientationEvent;
       if (DOE && typeof DOE.requestPermission === 'function') {
         DOE.requestPermission().then(r => { if (r === 'granted') window.addEventListener('deviceorientation', onOrient); }).catch(() => {});
@@ -114,6 +122,7 @@ export function initConfettiFooter(root, opts) {
     }
 
     function celebrate(e) {
+      if (reduced) return;
       const o = e && e.clientX != null ? local(e) : { x: W / 2, y: H / 2 };
       const n = reduced ? 40 : 150;
       for (let i = 0; i < n; i++) {
@@ -127,9 +136,9 @@ export function initConfettiFooter(root, opts) {
       if (typeof opts.onBurst === 'function') opts.onBurst();
     }
 
-    const onMove = e => { const p = local(e); ptr.x = p.x; ptr.y = p.y; ptr.on = true; };
+    const onMove = e => { const p = local(e); ptr.x = p.x; ptr.y = p.y; ptr.on = true; lastActive = performance.now(); };
     const onLeave = () => { ptr.on = false; };
-    const onDown = e => { const p = local(e); ptr.x = p.x; ptr.y = p.y; shock(p.x, p.y, 7, 170); askTilt(); };
+    const onDown = e => { const p = local(e); ptr.x = p.x; ptr.y = p.y; lastActive = performance.now(); if (!reduced) shock(p.x, p.y, 7, 170); askTilt(); };
     const onClick = e => { if (e.target.closest('a, button')) return; celebrate(e); };
     root.addEventListener('pointermove', onMove);
     root.addEventListener('pointerleave', onLeave);
@@ -137,14 +146,17 @@ export function initConfettiFooter(root, opts) {
     root.addEventListener('click', onClick);
 
     const DOE = window.DeviceOrientationEvent;
-    if (DOE && isTouch && typeof DOE.requestPermission !== 'function') window.addEventListener('deviceorientation', onOrient);
+    if (!reduced && DOE && isTouch && typeof DOE.requestPermission !== 'function') window.addEventListener('deviceorientation', onOrient);
 
     function loop(now) {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now; t += dt;
       const f = dt * 60;
       tilt.x += (tilt.tx - tilt.x) * 0.08 * f; tilt.y += (tilt.ty - tilt.y) * 0.08 * f;
-      const drift = reduced ? 0 : 1, damp = Math.pow(0.86, f);
+      const interacting = !reduced && (ptr.on || now - lastActive < ACTIVE_FOR_MS);
+      activity += ((interacting ? 1 : 0) - activity) * 0.04 * f;
+      if (!interacting && activity < 0.001) activity = 0;
+      const drift = activity, damp = Math.pow(0.86, f);
       const fc = field.getContext('2d');
       fc.setTransform(dpr, 0, 0, dpr, 0, 0);
       fc.globalCompositeOperation = 'source-over'; fc.globalAlpha = 1;
@@ -154,13 +166,20 @@ export function initConfettiFooter(root, opts) {
         const tx = p.hx + Math.sin(t * 0.7 + p.ph) * 6 * drift + tilt.x * 48 * p.z;
         const ty = p.hy + Math.cos(t * 0.6 + p.ph) * 6 * drift + tilt.y * 48 * p.z;
         let ax = (tx - p.x) * 0.035, ay = (ty - p.y) * 0.035;
-        if (ptr.on) {
+        if (ptr.on && !reduced) {
           const dx = p.x - ptr.x, dy = p.y - ptr.y, d = Math.hypot(dx, dy) || 1, R = 190;
           if (d < R) { const k = 1 - d / R; ax += dx / d * k * 2.4; ay += dy / d * k * 2.4; p.vr += (dx > 0 ? 1 : -1) * k * 0.006; }
         }
         p.vx = (p.vx + ax * f) * damp; p.vy = (p.vy + ay * f) * damp;
         p.x += p.vx * f; p.y += p.vy * f;
-        p.vr += (p.vr0 - p.vr) * 0.03 * f; p.r += p.vr * f + tilt.x * 0.003 * f;
+        p.vr += (p.vr0 * drift - p.vr) * 0.03 * f; // idle spin also only while interacting
+        if (!interacting) {
+          // Snap leftover motion to rest so a settled footer is truly still.
+          if (Math.abs(p.vr) < 1e-4) p.vr = 0;
+          if (Math.abs(p.vx) < 0.01 && Math.abs(tx - p.x) < 0.05) { p.vx = 0; p.x = tx; }
+          if (Math.abs(p.vy) < 0.01 && Math.abs(ty - p.y) < 0.05) { p.vy = 0; p.y = ty; }
+        }
+        p.r += p.vr * f + tilt.x * 0.003 * f;
         fc.save(); fc.globalAlpha = p.a; fc.translate(p.x, p.y); fc.rotate(p.r); drawShape(fc, p.k, p.s, p.c); fc.restore();
       }
       fc.globalCompositeOperation = 'source-over'; fc.globalAlpha = 1;

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { initConfettiFooter } from '../lib/confettiFooter'
 import { useWorkLinkHandler } from '../hooks/useWorkLinkHandler'
 import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../data/contact'
+import RhinestoneGif from './RhinestoneGif'
 import styles from './Footer.module.css'
 const YEAR = new Date().getFullYear()
 
@@ -22,14 +23,14 @@ function Footer() {
   return (
     <footer ref={footerRef} className={styles.footer}>
       <div className={styles.film}>
-        <img
-          src="/assets/say-hi-transparent.gif"
+        <RhinestoneGif
+          gif="/assets/say-hi-transparent.gif"
+          still="/assets/say-hi-still.png"
+          duration={4500}
           alt="Say hi!"
           width="214"
           height="110"
           className={styles.sayHi}
-          loading="lazy"
-          decoding="async"
         />
 
         <nav aria-label="Footer">

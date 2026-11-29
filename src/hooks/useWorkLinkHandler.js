@@ -21,7 +21,8 @@ function scrollToCaseStudies() {
     // immediately since the page is still mounting at that point).
     lenis.scrollTo(el)
   } else {
-    el.scrollIntoView({ behavior: 'smooth' })
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
   }
 }
 

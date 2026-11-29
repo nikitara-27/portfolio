@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Footer from '../components/Footer'
+import RhinestoneGif from '../components/RhinestoneGif'
 import SectionHeader from '../components/SectionHeader'
 import portrait from '../assets/images/niki-taradash1.jpg'
 import styles from './About.module.css'
@@ -116,11 +117,19 @@ function JourneyTrack() {
 function About() {
   return (
     <>
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className={`container ${styles.hero}`}>
           <div className={styles.heroText}>
             <h1 className={styles.niki}>
-              <img src="/assets/niki-script-white.gif" alt="Niki" width="720" height="290" className={styles.nikiImg} />
+              <RhinestoneGif
+                gif="/assets/niki-script-white.gif"
+                still="/assets/niki-script-still.png"
+                duration={4500}
+                alt="Niki"
+                width="720"
+                height="290"
+                className={styles.nikiImg}
+              />
             </h1>
             <p className={`${styles.statement} t-h1`}>
               I’m a product designer who believes the small details are where delight lives.

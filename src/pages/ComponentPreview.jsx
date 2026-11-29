@@ -47,7 +47,7 @@ const phone = {
 function ComponentPreview() {
   return (
     <>
-      <main className="container" style={preview}>
+      <main id="main" tabIndex={-1} className="container" style={preview}>
         <h1 className="t-h1">Components</h1>
 
         <section style={row}>

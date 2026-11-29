@@ -93,7 +93,7 @@ function Landing() {
 
   return (
     <>
-      <main>
+      <main id="main" tabIndex={-1}>
         <IntroBar facts={FACTS}>
           Niki Taradash is a product designer making calm, intentional products — with a little bit of whimsy.
         </IntroBar>

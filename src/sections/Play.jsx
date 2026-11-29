@@ -14,7 +14,7 @@ const FACTS = [
 function Play() {
   return (
     <>
-      <main>
+      <main id="main" tabIndex={-1}>
         <IntroBar facts={FACTS}>
           Just for fun — studio assignments, side projects and everything in between.
         </IntroBar>

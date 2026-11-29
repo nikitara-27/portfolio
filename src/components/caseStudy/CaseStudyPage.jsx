@@ -29,7 +29,7 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next }) {
 
   return (
     <>
-      <main>
+      <main id="main" tabIndex={-1}>
         <header className={`container ${styles.header}`}>
           <Link to="/" className={`${styles.back} t-body-sm`}>
             ← All work
@@ -74,7 +74,7 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next }) {
                   <a
                     href={`#${id}`}
                     className={`${styles.contentsLink} t-body-sm`}
-                    aria-current={activeId === id ? 'true' : undefined}
+                    aria-current={activeId === id ? 'location' : undefined}
                     onClick={(e) => goTo(e, id)}
                   >
                     <span className={styles.contentsDot} aria-hidden="true" />

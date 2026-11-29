@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Tag from '../Tag'
 import styles from './blocks.module.css'
 
@@ -80,41 +80,68 @@ export function Phases({ phases }) {
   )
 }
 
-// Muted, looping video that only plays while on screen. With reduced motion
-// it doesn't autoplay and shows controls instead.
-function LoopingVideo({ src, label, className, style }) {
+// Muted, looping video that only plays while on screen, with a Pause/Play
+// button (moving content needs a way to stop it — WCAG 2.2.2). Once paused it
+// stays paused. With reduced motion it doesn't autoplay and shows the
+// browser's own controls instead.
+function LoopingVideo({ src, label, className, style, wrapClassName }) {
   const ref = useRef(null)
+  const userPausedRef = useRef(false)
+  const [playing, setPlaying] = useState(false)
+  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
     const video = ref.current
-    if (!video) return undefined
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.controls = true
-      return undefined
-    }
+    if (!video || reduced) return undefined
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) video.play().catch(() => {})
+        if (entry.isIntersecting && !userPausedRef.current) video.play().catch(() => {})
         else video.pause()
       },
       { threshold: 0.25 },
     )
     io.observe(video)
     return () => io.disconnect()
-  }, [])
+  }, [reduced])
+
+  const toggle = () => {
+    const video = ref.current
+    if (video.paused) {
+      userPausedRef.current = false
+      video.play().catch(() => {})
+    } else {
+      userPausedRef.current = true
+      video.pause()
+    }
+  }
 
   return (
-    <video
-      ref={ref}
-      className={className}
-      style={style}
-      src={src}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-label={label}
-    />
+    <div className={`${styles.videoWrap} ${wrapClassName ?? ''}`}>
+      <video
+        ref={ref}
+        className={className}
+        style={style}
+        src={src}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        controls={reduced}
+        aria-label={label}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      {!reduced && (
+        <button
+          type="button"
+          className={`${styles.videoToggle} t-tag`}
+          onClick={toggle}
+          aria-label={playing ? `Pause video: ${label}` : `Play video: ${label}`}
+        >
+          {playing ? 'Pause' : 'Play'}
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -135,6 +162,7 @@ function MediaItem({ image, video, alt = '', placeholder, className, aspectRatio
           src={video}
           label={alt}
           className={styles.cropped}
+          wrapClassName={styles.cropFill}
           style={{ width: `${crop.scale}%`, left: `-${crop.left}%`, top: `-${crop.top}%` }}
         />
       </div>

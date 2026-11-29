@@ -108,7 +108,7 @@ function Entry({ org, role, dates, bullets = [] }) {
 function Resume() {
   return (
     <>
-      <main>
+      <main id="main" tabIndex={-1}>
         <header className={`container ${styles.header}`}>
           <div className={styles.identity}>
             <h1 className={`${styles.name} t-display`}>Niki Taradash</h1>

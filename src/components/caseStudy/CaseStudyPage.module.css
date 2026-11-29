@@ -160,11 +160,11 @@
 }
 
 /* Current section: black text, tomato dot. */
-.contentsLink[aria-current='true'] {
+.contentsLink[aria-current='location'] {
   color: var(--text-primary);
 }
 
-.contentsLink[aria-current='true'] .contentsDot {
+.contentsLink[aria-current='location'] .contentsDot {
   background: var(--confetti-tomato);
 }
 

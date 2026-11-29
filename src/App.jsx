@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Nav from './components/Nav'
 import ScrollToTop from './components/ScrollToTop'
+import RouteFocus from './components/RouteFocus'
 import SmoothScroll from './components/SmoothScroll'
 import Landing from './sections/Landing'
 import About from './sections/About'
@@ -21,6 +22,10 @@ function App() {
     <>
       <SmoothScroll />
       <ScrollToTop />
+      <RouteFocus />
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <Nav onHomeClick={() => setHomeKey((key) => key + 1)} />
       <Routes>
         <Route path="/" element={<Landing key={homeKey} />} />
