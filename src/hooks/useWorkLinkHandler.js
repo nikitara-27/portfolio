@@ -2,8 +2,11 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getLenis } from '../lib/lenis'
 
+// The "Case studies" label above the landing grid; the nav link goes here.
+export const CASE_STUDIES_ID = 'case-studies'
+
 function scrollToCaseStudies() {
-  const el = document.getElementById('work')
+  const el = document.getElementById(CASE_STUDIES_ID)
   if (!el) return
   // Forces every ScrollTrigger instance to recompute against the
   // freshly-mounted Landing page, otherwise stale cached positions from
@@ -15,7 +18,7 @@ function scrollToCaseStudies() {
     // and doesn't know the page just grew taller, so it clamps scrollTo to
     // its stale (too-short) limit unless told to recompute first.
     lenis.resize()
-    // No `immediate` flag — clicking "Work" while already on Home should
+    // No `immediate` flag — clicking "Case studies" while already on Home should
     // visibly smooth-scroll down, matching the case-study page's in-page
     // nav (unlike the cross-page landing case in ScrollToTop, which jumps
     // immediately since the page is still mounting at that point).
@@ -26,8 +29,8 @@ function scrollToCaseStudies() {
   }
 }
 
-// A plain `to="/#work"` Link only re-scrolls when the hash string
-// itself changes, so clicking "Work" a second time (hash already set from
+// A plain `to="/#case-studies"` Link only re-scrolls when the hash string
+// itself changes, so clicking "Case studies" a second time (hash already set from
 // the first click) would silently do nothing. This scrolls explicitly on
 // every click regardless of prior navigation state.
 export function useWorkLinkHandler() {
@@ -45,9 +48,9 @@ export function useWorkLinkHandler() {
       scrollToCaseStudies()
     } else {
       // Route state (rather than a hash) tells ScrollToTop where to land
-      // once Landing has mounted, and doesn't leave a stale "#work"
-      // in the URL if the user later navigates elsewhere from here.
-      navigate('/', { state: { scrollTargetId: 'work' } })
+      // once Landing has mounted, and doesn't leave a stale hash in the URL
+      // if the user later navigates elsewhere from here.
+      navigate('/', { state: { scrollTargetId: CASE_STUDIES_ID } })
     }
   }
 }

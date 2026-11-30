@@ -149,6 +149,7 @@ const SECTIONS = [
 const NEXT = {
   href: '/work/bostonhacks',
   title: 'BostonHacks 2025',
+  shortDescription: 'Hackathon brand identity',
   description: 'Art directed a Frutiger Aero–inspired identity for BU’s largest student-run hackathon, across social, web and merch.',
   image: bhacksMockup,
 }

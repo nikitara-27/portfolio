@@ -12,6 +12,8 @@
   flex: 0 1 980px;
   margin: 0;
   color: var(--text-primary);
+  /* Avoid a lone word on the last line where supported. */
+  text-wrap: pretty;
 }
 
 .facts {

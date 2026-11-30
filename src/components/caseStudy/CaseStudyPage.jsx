@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Footer from '../Footer'
 import { getLenis } from '../../lib/lenis'
 import { usePageCursor } from '../../hooks/usePageCursor'
+import { isHiddenPath } from '../../config/hidden'
 import styles from './CaseStudyPage.module.css'
 
 // Figma "Case study template — FINAL" (530:297): header (back link, label,
@@ -12,7 +13,9 @@ import styles from './CaseStudyPage.module.css'
 // sections: [{ id, title, content }] — numbered 01, 02, … automatically.
 // meta: [{ label, value, href? }]
 // hero: { src, alt } (omit for the #F2F2F0 placeholder)
-// next: { href, title, description, image, imageAlt }
+// next: { href, title, description, shortDescription, image, imageAlt, thumbnail? }
+//   shortDescription: 2–4 words shown in place of the title on phones.
+//   thumbnail: optional separate image for the phone card; falls back to image.
 // cursor: 'dot' (default for every case study) or 'star'.
 function CaseStudyPage({ label, title, meta = [], hero, sections, next, cursor = 'dot' }) {
   usePageCursor(cursor)
@@ -104,17 +107,27 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next, cursor =
           </div>
         </div>
 
-        {next && (
+        {/* No Next project card for a project hidden in src/config/hidden.js. */}
+        {next && !isHiddenPath(next.href) && (
           <div className={`container ${styles.next}`}>
-            <Link to={next.href} className={styles.nextLink}>
-              {next.image ? (
-                <img src={next.image} alt="" className={styles.nextCover} loading="lazy" />
-              ) : (
-                <span className={`${styles.nextCover} ${styles.placeholder} t-body-sm`}>Cover</span>
-              )}
+            <Link to={next.href} className={styles.nextLink} aria-label={`Next project: ${next.title}`}>
+              {/* Plain pass-through on desktop; on phones a 112 × 80 frame that
+                  shows the whole image (next.thumbnail if given). */}
+              <span className={styles.nextThumb}>
+                {next.image ? (
+                  <picture>
+                    {next.thumbnail && <source media="(max-width: 767.98px)" srcSet={next.thumbnail} />}
+                    <img src={next.image} alt="" className={styles.nextCover} loading="lazy" />
+                  </picture>
+                ) : (
+                  <span className={`${styles.nextCover} ${styles.placeholder} t-body-sm`}>Cover</span>
+                )}
+              </span>
               <span className={styles.nextText}>
                 <span className={`${styles.nextLabel} t-label`}>Next project</span>
                 <span className={`${styles.nextTitle} t-card`}>{next.title}</span>
+                {/* Phones show this instead of the title. */}
+                {next.shortDescription && <span className={styles.nextShort}>{next.shortDescription}</span>}
                 <span className={`${styles.nextDescription} t-h2`}>{next.description}</span>
               </span>
               <span className={`${styles.nextArrow} t-h2`} aria-hidden="true">

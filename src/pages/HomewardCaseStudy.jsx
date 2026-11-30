@@ -129,6 +129,7 @@ const SECTIONS = [
 const NEXT = {
   href: '/work/immigrationenforcementreporter',
   title: 'Immigration Enforcement Reporter',
+  shortDescription: 'Civic map UX audit',
   description: 'Audited a civic mapping tool and rewrote its About section to close a trust gap.',
   image: luceMockup,
 }

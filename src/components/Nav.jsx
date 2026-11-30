@@ -2,14 +2,15 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { getLenis } from '../lib/lenis'
-import { useWorkLinkHandler } from '../hooks/useWorkLinkHandler'
+import { CASE_STUDIES_ID, useWorkLinkHandler } from '../hooks/useWorkLinkHandler'
+import { isHiddenPath, PLAY_PATH } from '../config/hidden'
 import styles from './Nav.module.css'
 
 const LINKS = [
-  { page: 'Work', to: '/' },
-  { page: 'Play', to: '/play' },
+  { page: 'Case studies', to: `/#${CASE_STUDIES_ID}` },
+  { page: 'Play', to: PLAY_PATH },
   { page: 'About', to: '/about' },
-]
+].filter(({ to }) => !isHiddenPath(to))
 
 // Matches the mobile breakpoint in Nav.module.css / variables.css.
 const DESKTOP_QUERY = '(min-width: 721px)'
@@ -26,7 +27,7 @@ function unlockScroll() {
 }
 
 function pageFromPath(pathname) {
-  if (pathname === '/' || pathname.startsWith('/work')) return 'Work'
+  if (pathname === '/' || pathname.startsWith('/work')) return 'Case studies'
   if (pathname.startsWith('/play')) return 'Play'
   if (pathname.startsWith('/about')) return 'About'
   if (pathname.startsWith('/resume')) return 'Resume'
@@ -45,20 +46,21 @@ function NavLinks({ current, onWorkClick, onNavigate, inPanel = false }) {
             className={linkClass}
             aria-current={current === page ? 'page' : undefined}
             onClick={(e) => {
-              // Close (and unlock scrolling) first, so Work's smooth scroll
-              // to the case studies isn't swallowed by the scroll lock.
+              // Close (and unlock scrolling) first, so the smooth scroll to
+              // the case studies isn't swallowed by the scroll lock.
               onNavigate?.()
-              if (page === 'Work') onWorkClick?.(e)
+              if (page === 'Case studies') onWorkClick?.(e)
             }}
           >
             {page}
           </Link>
         </li>
       ))}
-      <li className={inPanel ? styles.panelResumeItem : undefined}>
+      {/* Desktop: outlined pill. Mobile menu: a regular link like the others. */}
+      <li>
         <Link
           to="/resume"
-          className={`${styles.resume} t-ui`}
+          className={inPanel ? linkClass : `${styles.resume} t-ui`}
           aria-current={current === 'Resume' ? 'page' : undefined}
           onClick={() => onNavigate?.()}
         >

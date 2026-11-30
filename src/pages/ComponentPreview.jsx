@@ -55,7 +55,7 @@ function ComponentPreview() {
             Nav (desktop) — four states
           </p>
           {/* Pinned to the desktop layout; scrolls sideways on a phone. */}
-          {['Work', 'Play', 'About', 'Resume'].map((page) => (
+          {['Case studies', 'Play', 'About', 'Resume'].map((page) => (
             <div
               key={page}
               style={{ border: '1px dashed var(--border-line)', position: 'relative', zIndex: 0, overflowX: 'auto' }}
@@ -73,7 +73,7 @@ function ComponentPreview() {
               Nav (mobile) — interactive, tap Menu
             </p>
             <div style={phone}>
-              <Nav page="Work" layout="mobile" />
+              <Nav page="Case studies" layout="mobile" />
             </div>
           </div>
           <div style={row}>
@@ -98,7 +98,6 @@ function ComponentPreview() {
           <div style={{ flex: '1 1 320px', maxWidth: 728 }}>
           <ProjectCard
             href="/components"
-            index="01"
             title="Project title"
             description="One-line summary of the problem and what you did."
             tags={['Tag one', 'Tag two']}

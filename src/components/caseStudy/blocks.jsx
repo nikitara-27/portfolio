@@ -80,67 +80,42 @@ export function Phases({ phases }) {
   )
 }
 
-// Muted, looping video that only plays while on screen, with a Pause/Play
-// button (moving content needs a way to stop it — WCAG 2.2.2). Once paused it
-// stays paused. With reduced motion it doesn't autoplay and shows the
-// browser's own controls instead.
-function LoopingVideo({ src, label, className, style, wrapClassName }) {
-  const ref = useRef(null)
-  const userPausedRef = useRef(false)
-  const [playing, setPlaying] = useState(false)
-  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+// Muted, looping video that autoplays inline, with no controls and nothing to
+// tap: tapping it on a phone neither pauses it nor opens fullscreen. With
+// reduced motion it doesn't play and shows its first frame (or `poster`).
+const PREFERS_REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
+function LoopingVideo({ src, poster, label, className, style, wrapClassName }) {
+  const ref = useRef(null)
+  const [reduced] = useState(() => window.matchMedia(PREFERS_REDUCED_MOTION).matches)
+
+  // React sets `muted` as a property after mount, which some mobile browsers
+  // check too late for autoplay; make sure it's muted, then start it.
   useEffect(() => {
     const video = ref.current
-    if (!video || reduced) return undefined
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !userPausedRef.current) video.play().catch(() => {})
-        else video.pause()
-      },
-      { threshold: 0.25 },
-    )
-    io.observe(video)
-    return () => io.disconnect()
+    if (!video || reduced) return
+    video.muted = true
+    video.play().catch(() => {})
   }, [reduced])
-
-  const toggle = () => {
-    const video = ref.current
-    if (video.paused) {
-      userPausedRef.current = false
-      video.play().catch(() => {})
-    } else {
-      userPausedRef.current = true
-      video.pause()
-    }
-  }
 
   return (
     <div className={`${styles.videoWrap} ${wrapClassName ?? ''}`}>
       <video
         ref={ref}
-        className={className}
+        className={`${styles.video} ${className ?? ''}`}
         style={style}
-        src={src}
+        // "#t=0.001" makes Safari paint the first frame while it's paused.
+        src={reduced && !poster ? `${src}#t=0.001` : src}
+        poster={poster}
+        autoPlay={!reduced}
         muted
         loop
         playsInline
-        preload="metadata"
-        controls={reduced}
+        disablePictureInPicture
+        disableRemotePlayback
+        preload={reduced ? 'metadata' : 'auto'}
         aria-label={label}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
       />
-      {!reduced && (
-        <button
-          type="button"
-          className={`${styles.videoToggle} t-tag`}
-          onClick={toggle}
-          aria-label={playing ? `Pause video: ${label}` : `Play video: ${label}`}
-        >
-          {playing ? 'Pause' : 'Play'}
-        </button>
-      )}
     </div>
   )
 }
@@ -152,7 +127,7 @@ function LoopingVideo({ src, label, className, style, wrapClassName }) {
 // scale, left, top } (percentages) scales and shifts the video so the bars
 // fall outside the frame.
 // badge: a short label pinned to the top-left corner.
-function MediaItem({ image, video, alt = '', placeholder, className, aspectRatio, crop, badge, bordered }) {
+function MediaItem({ image, video, poster, alt = '', placeholder, className, aspectRatio, crop, badge, bordered }) {
   const frameClass = `${className} ${bordered ? styles.bordered : ''}`
   let media
   if (video && crop) {
@@ -160,6 +135,7 @@ function MediaItem({ image, video, alt = '', placeholder, className, aspectRatio
       <div className={`${frameClass} ${styles.cropFrame}`} style={{ aspectRatio: crop.contentAspectRatio }}>
         <LoopingVideo
           src={video}
+          poster={poster}
           label={alt}
           className={styles.cropped}
           wrapClassName={styles.cropFill}
@@ -168,7 +144,7 @@ function MediaItem({ image, video, alt = '', placeholder, className, aspectRatio
       </div>
     )
   } else if (video) {
-    media = <LoopingVideo src={video} label={alt} className={frameClass} style={aspectRatio ? { aspectRatio } : undefined} />
+    media = <LoopingVideo src={video} poster={poster} label={alt} className={frameClass} style={aspectRatio ? { aspectRatio } : undefined} />
   } else if (image) {
     media = (
       <img

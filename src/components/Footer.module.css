@@ -39,7 +39,7 @@
 
 .links {
   display: flex;
-  /* Resume · LinkedIn · Email · Instagram always sit on one line. */
+  /* LinkedIn · Email · Instagram always sit on one line. */
   flex-wrap: nowrap;
   gap: 28px;
   white-space: nowrap;

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Nav from './components/Nav'
 import ScrollToTop from './components/ScrollToTop'
 import RouteFocus from './components/RouteFocus'
@@ -11,6 +11,8 @@ import Resume from './sections/Resume'
 import HomewardCaseStudy from './pages/HomewardCaseStudy'
 import BostonHacksCaseStudy from './pages/BostonHacksCaseStudy'
 import ImmigrationEnforcementReporterCaseStudy from './pages/ImmigrationEnforcementReporterCaseStudy'
+import { HIDDEN_PATHS, PLAY_PATH } from './config/hidden'
+import { CASE_STUDIES_ID } from './hooks/useWorkLinkHandler'
 
 // Dev-only gallery of the shared components, for checking against Figma.
 const ComponentPreview = import.meta.env.DEV ? lazy(() => import('./pages/ComponentPreview')) : null
@@ -30,11 +32,17 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing key={homeKey} />} />
         <Route path="/about" element={<About />} />
-        <Route path="/play" element={<Play />} />
+        {!HIDDEN_PATHS.includes(PLAY_PATH) && <Route path={PLAY_PATH} element={<Play />} />}
         <Route path="/resume" element={<Resume />} />
         <Route path="/work/homeward" element={<HomewardCaseStudy />} />
         <Route path="/work/bostonhacks" element={<BostonHacksCaseStudy />} />
         <Route path="/work/immigrationenforcementreporter" element={<ImmigrationEnforcementReporterCaseStudy />} />
+        {/* Old "Work" path: the home page, scrolled to the case studies. */}
+        <Route path="/work" element={<Navigate to="/" replace state={{ scrollTargetId: CASE_STUDIES_ID }} />} />
+        {/* Hidden pages (src/config/hidden.js) go to the home page. */}
+        {HIDDEN_PATHS.map((path) => (
+          <Route key={path} path={`${path}/*`} element={<Navigate to="/" replace />} />
+        ))}
         {ComponentPreview && (
           <Route
             path="/components"

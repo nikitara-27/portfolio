@@ -1,12 +1,11 @@
 import Footer from '../components/Footer'
 import Tag from '../components/Tag'
-import { EMAIL, LINKEDIN_URL, RESUME_PDF_URL } from '../data/contact'
+import { LINKEDIN_URL, RESUME_PDF_URL } from '../data/contact'
 import { usePageCursor } from '../hooks/usePageCursor'
 import styles from './Resume.module.css'
 
-// Layout and copy from the Figma "Resume — web-native" frame (521:1349).
-// Figma placeholders are filled from public/niki-taradash-resume.pdf; the
-// one with no source (BU Spark!'s Boston Police Index bullet) is left out.
+// Layout and copy from the Figma "Resume — web-native" frame (521:1349):
+// Experience, Projects, Leadership, then Skills (grouped rows of tags).
 const SECTIONS = [
   {
     label: 'Experience',
@@ -17,23 +16,37 @@ const SECTIONS = [
         role: 'Product Design Intern',
         dates: 'September 2026 – Present',
         bullets: [
-          'Owned visual identity and UI design for Bendi’s website and app, designing key components for a conversion-ready brand experience.',
+          'Redesigned app onboarding end to end, prototyping flows in Figma and presenting design rationale to the CEO',
         ],
       },
       {
-        org: 'BU Spark!',
-        role: 'UX Design Intern · Luce & Boston Police Index',
-        dates: 'Fall 2026 – Present',
+        org: 'Boston Police Index',
+        role: 'UX Design Intern',
+        dates: 'June 2026 – Present',
         bullets: [
-          'Redesigned the Immigration Enforcement Reporter’s About section after analyzing 22 survey responses and auditing similar civic mapping tools.',
+          'Designing data visualization and storytelling concepts that turn raw police data tables into explorable insights',
         ],
       },
       {
-        org: 'Spark! UX Design X-Lab',
-        role: 'UX Researcher + Designer · Homeward',
-        dates: 'Spring 2026',
+        org: 'BU Law',
+        role: 'UX Design Intern',
+        dates: 'April 2026 – Present',
         bullets: [
-          'Built the visual style guide and hi-fi prototype that turned an Excel scoring sheet into a tablet tool; ran user interviews with urban planning professionals.',
+          'Redesigned a data platform interface in Figma for legal professionals, clarifying visual hierarchy across dense records',
+        ],
+      },
+    ],
+  },
+  {
+    label: 'Projects',
+    color: 'var(--confetti-green)',
+    entries: [
+      {
+        org: 'Cense',
+        role: 'UX Designer',
+        dates: 'September 2026 – Present',
+        bullets: [
+          'Simplified a complex credit-card-matching quiz into a guided experience using journey maps and user flows',
         ],
       },
     ],
@@ -44,32 +57,26 @@ const SECTIONS = [
     entries: [
       {
         org: 'Figma',
-        role: 'Campus Leader, founding cohort',
-        dates: '2026 – 2027',
-        bullets: [
-          'Advocated for BU’s inclusion in the Figma Campus Leader program by pitching it directly to the program’s manager at Config, ahead of BU’s selection as one of 16 institutions added this year.',
-        ],
+        role: 'Campus Leader',
+        dates: 'August 2026 – Present',
+        bullets: ['Pitched BU’s inclusion to the program manager at Config; BU was selected as 1 of 16 new schools'],
       },
       {
         org: 'BostonHacks',
         role: 'Co-Head of Design',
         dates: 'February 2024 – Present',
         bullets: [
-          'Art directed the Frutiger Aero–inspired identity for BostonHacks 2025 across social, web and merch.',
+          'Built and maintain a design system for consistency across web, print, and social for a 300+ person hackathon',
         ],
       },
     ],
   },
-  {
-    label: 'Education',
-    color: 'var(--confetti-green)',
-    entries: [
-      { org: 'Boston University', role: 'Graphic Design + Advertising, dual degree', dates: 'Expected May 2027' },
-    ],
-  },
 ]
 
-const SKILLS = ['Figma', 'Prototyping', 'User research', 'Design systems', 'Visual + brand design', 'Adobe CC', 'HTML/CSS']
+const SKILLS = [
+  { group: 'Tools', items: ['Figma', 'Illustrator', 'InDesign', 'After Effects'] },
+  { group: 'AI & Code', items: ['Claude', 'Figma Make', 'HTML', 'CSS', 'JavaScript', 'R'] },
+]
 
 function SectionLabel({ children, color, id }) {
   return (
@@ -112,21 +119,21 @@ function Resume() {
     <>
       <main id="main" tabIndex={-1}>
         <header className={`container ${styles.header}`}>
-          <div className={styles.identity}>
-            <h1 className={`${styles.name} t-display`}>Niki Taradash</h1>
-            <p className={`${styles.contact} t-ui`}>
-              <span>Product designer</span>
-              <span>Boston, MA</span>
-              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-              <span>nikitaradash.com</span>
-              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-            </p>
+          <h1 className={`${styles.name} t-display`}>Resume</h1>
+          <div className={styles.actions}>
+            <a href={RESUME_PDF_URL} download className={`${styles.button} ${styles.buttonFilled} t-ui`}>
+              Download PDF <span aria-hidden="true">↓</span>
+            </a>
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${styles.button} ${styles.buttonOutline} t-ui`}
+            >
+              LinkedIn <span aria-hidden="true">↗</span>
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
           </div>
-          <a href={RESUME_PDF_URL} download className={`${styles.download} t-ui`}>
-            Download PDF <span aria-hidden="true">↓</span>
-          </a>
         </header>
 
         <div className={`container ${styles.body}`}>
@@ -147,13 +154,20 @@ function Resume() {
             <SectionLabel id="resume-skills" color="var(--confetti-pink)">
               Skills
             </SectionLabel>
-            <ul className={styles.skills}>
-              {SKILLS.map((skill) => (
-                <li key={skill}>
-                  <Tag>{skill}</Tag>
-                </li>
+            <div className={styles.skills}>
+              {SKILLS.map(({ group, items }) => (
+                <div key={group} className={styles.skillRow}>
+                  <h3 className={`${styles.skillGroup} t-h4`}>{group}</h3>
+                  <ul className={styles.skillTags}>
+                    {items.map((skill) => (
+                      <li key={skill}>
+                        <Tag>{skill}</Tag>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </section>
         </div>
       </main>

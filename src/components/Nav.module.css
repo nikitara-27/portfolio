@@ -197,10 +197,6 @@
   transform: translateY(-50%);
 }
 
-.panelResumeItem {
-  margin-top: 8px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .resume {
     transition: none;

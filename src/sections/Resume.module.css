@@ -1,21 +1,15 @@
 /* Figma "Resume — web-native" (521:1349). Desktop values from the 1728px
    frame; the container supplies the 120px side margins. */
 
-/* ---- Header: name + contact left, Download PDF right ---------------------- */
+/* ---- Header: "Resume" heading, Download PDF + LinkedIn below -------------- */
+/* "Resume" heading with the two buttons beside it (below it on phones). */
 .header {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px 40px;
   padding-top: 64px;
   padding-bottom: 56px;
-}
-
-.identity {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
 }
 
 .name {
@@ -23,41 +17,39 @@
   color: var(--text-primary);
 }
 
-/* "Product designer · Boston, MA · …" — the dots come from CSS. */
-.contact {
+.actions {
   display: flex;
   flex-wrap: wrap;
-  margin: 0;
-  color: var(--text-secondary);
+  gap: 12px;
 }
 
-.contact > :not(:last-child)::after {
-  content: '·';
-  margin-inline: 8px;
-}
-
-.contact a {
-  /* Taller touch target without moving the line. */
-  padding-block: 3px;
-  margin-block: -3px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.contact a:hover {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.download {
+/* Same size and shape for both: pill, 1.5px outline, same padding. */
+.button {
   flex: none;
   padding: 14px 26px;
+  border: 1.5px solid var(--text-primary);
   border-radius: var(--radius-pill);
-  background: var(--text-primary);
-  color: var(--bg-paper);
+  text-align: center;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.buttonFilled {
+  background: var(--text-primary);
+  color: var(--bg-paper);
+}
+
+.buttonOutline {
+  background: var(--bg-paper);
+  color: var(--text-primary);
+}
+
+.buttonOutline:hover {
+  background: var(--text-primary);
+  color: var(--bg-paper);
 }
 
 /* ---- Body: sections with a rule above, label column + content ------------- */
@@ -159,15 +151,39 @@
 }
 
 .bulletText {
-  max-width: 960px;
+  flex: 1 1 0;
+  min-width: 0;
   color: var(--text-primary);
 }
 
+/* Skills: one row per group — H4 label (130px) then wrapping tags. */
 .skills {
   display: flex;
   flex: 1 1 0;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.skillRow {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.skillGroup {
+  flex: none;
+  width: 130px;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.skillTags {
+  display: flex;
+  flex: 1 1 0;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -188,15 +204,16 @@
 @media (max-width: 720px) {
   .header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 20px;
     padding-top: 32px;
     padding-bottom: 40px;
   }
 
-  /* Room between wrapped contact lines so the links' touch areas don't
-     overlap. */
-  .contact {
-    row-gap: 6px;
+  /* Side by side when they fit, sharing the width; when they don't, each
+     wraps to its own full-width line (Download PDF on top). */
+  .button {
+    flex: 1 1 auto;
   }
 
   .body {
@@ -210,11 +227,49 @@
   .entries {
     gap: 32px;
   }
+}
 
-  /* Dates move under the title. */
+/* ---- Phones (< 768px): label on top, entries full width below ------------ */
+@media (max-width: 767.98px) {
+  .section {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .label {
+    width: auto;
+  }
+
+  /* Dates get their own line under the organization and role. */
   .entryHead {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 2px;
+  }
+
+  .dates {
+    white-space: normal;
+  }
+
+  /* Group name above its tags, which wrap. */
+  .skillRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .skillGroup {
+    width: auto;
+  }
+
+  .skillTags {
+    flex: none;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
   }
 }

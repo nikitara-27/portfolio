@@ -4,9 +4,9 @@ import { getLenis } from '../lib/lenis'
 
 function ScrollToTop() {
   const { pathname, hash, state } = useLocation()
-  // A cross-page nav link (e.g. "Work") can ask to land on a specific
-  // section via route state instead of a hash, since a hash would leave a
-  // stale "#work" in the URL after landing elsewhere.
+  // A cross-page nav link (e.g. "Case studies") can ask to land on a
+  // specific section via route state instead of a hash, since a hash would
+  // leave a stale one in the URL after landing elsewhere.
   const targetId = state?.scrollTargetId || (hash ? hash.slice(1) : null)
 
   useEffect(() => {

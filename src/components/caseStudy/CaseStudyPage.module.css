@@ -212,6 +212,12 @@
   text-decoration: none;
 }
 
+/* Wrapper for the phone thumbnail; invisible to layout elsewhere. */
+.nextThumb,
+.nextThumb picture {
+  display: contents;
+}
+
 .nextCover {
   flex: none;
   width: 320px;
@@ -235,6 +241,11 @@
 
 .nextDescription {
   max-width: 900px;
+}
+
+/* Phone-only short description (replaces the title there). */
+.nextShort {
+  display: none;
 }
 
 .nextArrow {
@@ -366,6 +377,93 @@
   /* Sections land below the nav and the sticky row when you tap a link. */
   .section {
     scroll-margin-top: calc(72px + 56px + 16px);
+  }
+
+  /* Next project: one compact horizontal card (thumbnail · label + name ·
+     arrow), the whole card a single link. The long blurb is hidden. */
+  .body {
+    padding-bottom: 32px;
+  }
+
+  .next {
+    padding-bottom: 36px;
+  }
+
+  .nextLink {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    background: var(--bg-paper);
+    transition: border-color 150ms ease;
+  }
+
+  .nextLink:active {
+    border-color: #c4c4c4;
+  }
+
+  /* 112 × 80 frame showing the whole mockup (never cropped), centred on a
+     very light grey that fills any leftover space. */
+  .nextThumb {
+    display: block;
+    flex: none;
+    width: 112px;
+    height: 80px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f5f5f5;
+  }
+
+  .nextCover {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .nextText {
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .nextLabel {
+    font-size: 11px;
+  }
+
+  /* The title is replaced by the 2–4 word short description. */
+  .nextTitle:has(+ .nextShort) {
+    display: none;
+  }
+
+  .nextShort {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .nextDescription {
+    display: none;
+  }
+
+  .nextArrow {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* No sideways nudge on a touch card. */
+  .nextLink:hover .nextArrow {
+    transform: none;
   }
 }
 

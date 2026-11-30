@@ -34,16 +34,6 @@
   color: var(--text-secondary);
 }
 
-.index {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-}
-
 .titleRow {
   display: flex;
   align-items: center;
@@ -114,11 +104,6 @@ a.card:focus-visible .arrow {
 @media (max-width: 720px) {
   .cover {
     border-radius: 20px;
-  }
-
-  .index {
-    top: 14px;
-    left: 14px;
   }
 }
 

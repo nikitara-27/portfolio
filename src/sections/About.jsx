@@ -5,6 +5,7 @@ import SectionHeader from '../components/SectionHeader'
 // Instax scan (with its white border), served from /public. The previous
 // portrait is kept at src/assets/images/niki-taradash1.jpg to switch back.
 const PHOTO = '/assets/niki_kijitora.jpg'
+import { HIDDEN } from '../config/hidden'
 import styles from './About.module.css'
 
 // Bio, as supplied by Niki (replaces the Figma frame's short bio).
@@ -157,10 +158,12 @@ function About() {
           />
         </section>
 
-        <section className={`container ${styles.journey}`} aria-labelledby="journey-label">
-          <SectionHeader id="journey-label">My design journey</SectionHeader>
-          <JourneyTrack />
-        </section>
+        {HIDDEN.showConnectingTheDots && (
+          <section className={`container ${styles.journey}`} aria-labelledby="journey-label">
+            <SectionHeader id="journey-label">My design journey</SectionHeader>
+            <JourneyTrack />
+          </section>
+        )}
       </main>
       <Footer />
     </>

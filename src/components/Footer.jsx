@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { initConfettiFooter } from '../lib/confettiFooter'
 import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../data/contact'
 import RhinestoneGif from './RhinestoneGif'
@@ -72,19 +71,18 @@ function Footer() {
         <nav aria-label="Footer" className={styles.nav}>
           <ul className={`${styles.links} t-ui`}>
             <li>
-              <Link to="/resume">Resume</Link>
-            </li>
-            <li>
-              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
+              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
                 LinkedIn
+                <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             </li>
             <li>
               <a href={`mailto:${EMAIL}`}>Email</a>
             </li>
             <li>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
                 Instagram
+                <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             </li>
           </ul>

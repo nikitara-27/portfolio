@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom'
 import Tag from './Tag'
 import styles from './ProjectCard.module.css'
 
-// Figma "Project card" (504:169): cover with an index tab, mono project name
+// Figma "Project card" (504:169): cover image, mono project name
 // with a blue arrow, a one-line summary, and tags. With `href` the whole card
 // is one link and hovering the cover shows a "View case study →" pill that
 // follows the cursor (Figma 516:967); without it (case study coming soon) the
 // card is plain and has no arrow. Without `image` the cover shows the
 // #F2F2F0 placeholder.
-function ProjectCard({ href, index, title, description, tags = [], image, imageAlt = '', priority = false }) {
+function ProjectCard({ href, title, description, tags = [], image, imageAlt = '', priority = false }) {
   const pillRef = useRef(null)
 
   // Positions the pill at the cursor without re-rendering.
@@ -35,11 +35,6 @@ function ProjectCard({ href, index, title, description, tags = [], image, imageA
           />
         ) : (
           <span className={`${styles.placeholder} t-body-sm`}>Cover image / device mockup</span>
-        )}
-        {index && (
-          <span className={`${styles.index} t-tag`} aria-hidden="true">
-            {index}
-          </span>
         )}
         {href && (
           <span ref={pillRef} className={`${styles.hoverPill} t-body-sm`} aria-hidden="true">

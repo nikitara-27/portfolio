@@ -184,6 +184,7 @@ const SECTIONS = [
 const NEXT = {
   href: '/work/homeward',
   title: 'Homeward Scoring Platform',
+  shortDescription: 'Urban planning game tool',
   description: 'Turned a board game’s clunky Excel scoring sheet into a friendly tablet tool for players of every background.',
   image: homewardMockup,
 }
