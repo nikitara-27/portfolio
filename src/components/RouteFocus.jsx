@@ -5,7 +5,7 @@ const SITE = 'Niki Taradash'
 
 // Page titles, so each page is identifiable in tabs, history and screen readers.
 const TITLES = {
-  '/': `${SITE} — Product designer`,
+  '/': `${SITE} — Product Designer`,
   '/about': `About — ${SITE}`,
   '/resume': `Resume — ${SITE}`,
   '/play': `Play — ${SITE}`,
