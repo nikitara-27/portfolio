@@ -3,14 +3,15 @@ import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { getLenis } from '../lib/lenis'
 import { CASE_STUDIES_ID, useWorkLinkHandler } from '../hooks/useWorkLinkHandler'
-import { isHiddenPath, PLAY_PATH } from '../config/hidden'
+import { PLAY_PATH, SHOW_PLAY } from '../config/hidden'
 import styles from './Nav.module.css'
 
+// Play only appears while it's switched on (src/config/hidden.js).
 const LINKS = [
   { page: 'Case studies', to: `/#${CASE_STUDIES_ID}` },
-  { page: 'Play', to: PLAY_PATH },
+  ...(SHOW_PLAY ? [{ page: 'Play', to: PLAY_PATH }] : []),
   { page: 'About', to: '/about' },
-].filter(({ to }) => !isHiddenPath(to))
+]
 
 // Matches the mobile breakpoint in Nav.module.css / variables.css.
 const DESKTOP_QUERY = '(min-width: 721px)'

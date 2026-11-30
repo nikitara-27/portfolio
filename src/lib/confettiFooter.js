@@ -10,15 +10,29 @@
  * The footer element must be position: relative. Put your text inside an element
  * with position: relative (the "film"), so it sits above the confetti canvas.
  * Interactions: cursor / finger pushes the tissue aside, it drifts back;
- * click or tap anywhere = celebration burst; phone tilt slides the tissue
- * (first tap asks for motion access on iPhone).
+ * phone tilt slides the tissue (first tap asks for motion access on iPhone).
  *
  * Motion: the idle drift only runs while someone is interacting with the
  * footer (pointer over it, or a touch in the last few seconds), so nothing
  * moves on its own indefinitely (WCAG 2.2.2). With prefers-reduced-motion the
- * tissue is completely still: no drift, no push, no tilt and no burst.
+ * tissue is completely still: no drift, no push and no tilt.
  */
 const TISSUE = ['#E5655B', '#86C76F', '#5F82DA', '#F1D54E', '#E39BC8', '#6FC2DF', '#D93F3A', '#5DAE5E', '#D9D6CF'];
+
+// The resting layout comes from a fixed seed, so it's the same on every page
+// load and never reshuffles.
+const LAYOUT_SEED = 0x5a1d2026;
+function seededRandom(seed) {
+  // mulberry32: small, fast, good enough for placing confetti.
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
   function drawShape(ctx, k, s, c) {
     ctx.fillStyle = c;
@@ -58,17 +72,15 @@ export function initConfettiFooter(root, opts) {
     // tissue must not rest behind, e.g. the text on the mobile footer. Pieces
     // are placed outside them, and re-placed when the footer changes size.
     // count: optional fixed number of pieces (number or () => number|null).
-    opts = Object.assign({ density: 1, onBurst: null, avoid: null, count: null }, opts || {});
+    opts = Object.assign({ density: 1, avoid: null, count: null }, opts || {});
     const field = makeCanvas(root, '0');
-    const burst = makeCanvas(root, '3');
     root.insertBefore(field, root.firstChild);
-    root.appendChild(burst);
     root.style.touchAction = root.style.touchAction || 'pan-y';
 
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     let W = 0, H = 0, dpr = 1, t = 0, last = performance.now(), raf = 0;
-    let pieces = [], parts = [];
+    let pieces = [];
     const ptr = { x: -9999, y: -9999, on: false };
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
     let tiltAsked = false;
@@ -89,7 +101,13 @@ export function initConfettiFooter(root, opts) {
       });
     }
 
+    // What the current layout was built for, so refresh() can tell whether
+    // anything it depends on really changed.
+    let seededW = 0, seededKey = '';
+    const rectsKey = rects => rects.map(r => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join('|');
+
     function seed() {
+      const rand = seededRandom(LAYOUT_SEED);
       const fixed = typeof opts.count === 'function' ? opts.count() : opts.count;
       const n = fixed || Math.round(Math.min(70, Math.max(16, (W * H) / 21000)) * opts.density);
       const scale = Math.max(0.55, Math.min(1, W / 1200));
@@ -106,11 +124,11 @@ export function initConfettiFooter(root, opts) {
           for (let tries = 0; tries < 200 && found < 12; tries++) {
             // After every 25 misses try a slightly smaller piece.
             if (tries && tries % 25 === 0 && !found) shrink = Math.max(0.5, shrink * 0.85);
-            const ck = kinds[Math.floor(Math.random() * kinds.length)];
-            const cs = (ck === 'strip' ? 90 + Math.random() * 90 : 80 + Math.random() * 90) * scale * shrink;
+            const ck = kinds[Math.floor(rand() * kinds.length)];
+            const cs = (ck === 'strip' ? 90 + rand() * 90 : 80 + rand() * 90) * scale * shrink;
             // Centres stay close enough that most of each piece shows.
             const m = cs * 0.25;
-            const cx = -m + Math.random() * (W + 2 * m), cy = -m + Math.random() * (H + 2 * m);
+            const cx = -m + rand() * (W + 2 * m), cy = -m + rand() * (H + 2 * m);
             if (!isClear(cx, cy, ck, cs, rects)) continue;
             found++;
             const spread = pieces.reduce((d, p) => Math.min(d, Math.hypot(p.hx - cx, p.hy - cy)), Infinity);
@@ -119,24 +137,32 @@ export function initConfettiFooter(root, opts) {
           if (!best) continue; // genuinely no room left
           hx = best.cx; hy = best.cy; k = best.ck; s = best.cs;
         } else {
-          hx = -40 + Math.random() * (W + 80); hy = -40 + Math.random() * (H + 80);
-          k = kinds[Math.floor(Math.random() * kinds.length)];
-          s = (k === 'strip' ? 90 + Math.random() * 90 : 80 + Math.random() * 90) * scale;
+          hx = -40 + rand() * (W + 80); hy = -40 + rand() * (H + 80);
+          k = kinds[Math.floor(rand() * kinds.length)];
+          s = (k === 'strip' ? 90 + rand() * 90 : 80 + rand() * 90) * scale;
         }
-        const vr0 = (Math.random() - 0.5) * 0.004;
-        pieces.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: Math.random() * 6.28, vr: 0, vr0, // starts still
-          s, k, c: TISSUE[i % TISSUE.length], ph: Math.random() * 6.28, z: 0.6 + Math.random() * 0.9, a: 0.7 + Math.random() * 0.22 });
+        const vr0 = (rand() - 0.5) * 0.004;
+        pieces.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: rand() * 6.28, vr: 0, vr0, // starts still
+          s, k, c: TISSUE[i % TISSUE.length], ph: rand() * 6.28, z: 0.6 + rand() * 0.9, a: 0.7 + rand() * 0.22 });
       }
+      seededW = W; seededKey = rectsKey(rects);
     }
 
+    // Sized from the footer itself (never the viewport). On phones the
+    // address bar showing/hiding changes the viewport height while scrolling;
+    // that must never move the tissue. Only a real WIDTH change (rotating the
+    // phone, resizing the window) touches the layout, and then the existing
+    // pieces are scaled to the new size rather than shuffled.
     function resize() {
+      const newW = root.clientWidth, newH = root.clientHeight;
+      if (!newW || !newH) return;
+      const newDpr = Math.min(2, window.devicePixelRatio || 1);
       const oldW = W, oldH = H;
-      W = root.clientWidth; H = root.clientHeight;
-      if (!W || !H) return;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      [field, burst].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
-      // With avoid areas the layout itself may have changed, so re-place.
-      if (!pieces.length || !oldW || avoidRects().length) { seed(); return; }
+      if (newW === W && newH === H && newDpr === dpr && pieces.length) return;
+      W = newW; H = newH; dpr = newDpr;
+      field.width = Math.round(W * dpr); field.height = Math.round(H * dpr);
+      if (!pieces.length || !oldW || !oldH) { seed(); return; }
+      if (W === oldW) return; // height only: leave every piece where it is
       const sx = W / oldW, sy = H / oldH;
       pieces.forEach(p => { p.hx *= sx; p.hy *= sy; p.x *= sx; p.y *= sy; });
     }
@@ -164,29 +190,12 @@ export function initConfettiFooter(root, opts) {
       }
     }
 
-    function celebrate(e) {
-      if (reduced) return;
-      const o = e && e.clientX != null ? local(e) : { x: W / 2, y: H / 2 };
-      const n = reduced ? 40 : 150;
-      for (let i = 0; i < n; i++) {
-        const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.2;
-        const sp = 6 + Math.random() * 13;
-        parts.push({ x: o.x, y: o.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4,
-          s: 16 + Math.random() * 22, k: ['star', 'strip', 'star', 'strip', 'dot'][i % 5], c: TISSUE[i % TISSUE.length],
-          life: 1, decay: 0.32 + Math.random() * 0.3, wob: Math.random() * 6.28 });
-      }
-      shock(o.x, o.y, 16, 460);
-      if (typeof opts.onBurst === 'function') opts.onBurst();
-    }
-
     const onMove = e => { const p = local(e); ptr.x = p.x; ptr.y = p.y; ptr.on = true; lastActive = performance.now(); };
     const onLeave = () => { ptr.on = false; };
     const onDown = e => { const p = local(e); ptr.x = p.x; ptr.y = p.y; lastActive = performance.now(); if (!reduced) shock(p.x, p.y, 7, 170); askTilt(); };
-    const onClick = e => { if (e.target.closest('a, button')) return; celebrate(e); };
     root.addEventListener('pointermove', onMove);
     root.addEventListener('pointerleave', onLeave);
     root.addEventListener('pointerdown', onDown);
-    root.addEventListener('click', onClick);
 
     const DOE = window.DeviceOrientationEvent;
     if (!reduced && DOE && isTouch && typeof DOE.requestPermission !== 'function') window.addEventListener('deviceorientation', onOrient);
@@ -226,20 +235,6 @@ export function initConfettiFooter(root, opts) {
         fc.save(); fc.globalAlpha = p.a; fc.translate(p.x, p.y); fc.rotate(p.r); drawShape(fc, p.k, p.s, p.c); fc.restore();
       }
       fc.globalCompositeOperation = 'source-over'; fc.globalAlpha = 1;
-
-      const bc = burst.getContext('2d');
-      bc.setTransform(dpr, 0, 0, dpr, 0, 0); bc.clearRect(0, 0, W, H);
-      const keep = [];
-      for (const q of parts) {
-        q.vy += 0.32 * f; q.vx *= Math.pow(0.985, f);
-        q.x += q.vx * f + Math.sin(q.wob + t * 6) * 0.6; q.y += q.vy * f;
-        q.r += q.vr * f; q.life -= q.decay * dt;
-        if (q.life > 0 && q.y < H + 40) {
-          keep.push(q);
-          bc.save(); bc.globalAlpha = Math.min(0.88, q.life * 1.6); bc.translate(q.x, q.y); bc.rotate(q.r); drawShape(bc, q.k, q.s, q.c); bc.restore();
-        }
-      }
-      parts = keep;
     }
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
@@ -248,10 +243,19 @@ export function initConfettiFooter(root, opts) {
     raf = requestAnimationFrame(loop);
 
     return {
-      celebrate,
-      // Re-spread the pieces, e.g. after the layout inside the footer changed.
-      refresh() { if (W && H) seed(); },
+      // Re-place the pieces after the content inside the footer moved (fonts
+      // or the GIF loading) — but only if the keep-out areas actually changed
+      // at the same width. A width change is handled by resize() (scaling),
+      // and the seeded layout means a re-place lands on the same formation
+      // whenever the inputs are the same.
+      refresh() {
+        if (!W || !H || W !== seededW) return;
+        if (rectsKey(avoidRects()) !== seededKey) seed();
+      },
       get pieceCount() { return pieces.length; },
+      // Resting positions, for checking the layout stays put.
+      get layout() { return pieces.map(p => [Math.round(p.hx * 10) / 10, Math.round(p.hy * 10) / 10]); },
+      get size() { return [W, H]; },
       destroy() {
         cancelAnimationFrame(raf);
         if (ro) ro.disconnect();
@@ -259,9 +263,7 @@ export function initConfettiFooter(root, opts) {
         root.removeEventListener('pointermove', onMove);
         root.removeEventListener('pointerleave', onLeave);
         root.removeEventListener('pointerdown', onDown);
-        root.removeEventListener('click', onClick);
         field.remove();
-        burst.remove();
       },
     };
 }

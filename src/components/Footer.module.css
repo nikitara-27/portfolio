@@ -1,6 +1,6 @@
 /* Figma "Footer" (504:190): full-bleed, 40/32/32 padding, 20px gap.
-   The tissue canvas is inserted by confettiFooter.js behind (z 0) and the
-   burst canvas above (z 3); content sits at z 1. */
+   The tissue canvas is inserted by confettiFooter.js behind (z 0); content
+   sits at z 1. */
 .footer {
   position: relative;
   display: flex;
@@ -27,6 +27,14 @@
   background: var(--film-bg);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
+  /* Clean edges: clip the blur to the rounded shape (mobile Safari otherwise
+     paints it as a rectangle that stops in a hard line), keep the translucent
+     fill out from under the border so the rim doesn't double up, and give the
+     film its own layer so the blur doesn't smear at the edges. */
+  overflow: hidden;
+  isolation: isolate;
+  background-clip: padding-box;
+  transform: translateZ(0);
 }
 
 /* Figma slot is 213.774 × 110; the GIF keeps its own ratio inside it. */
@@ -78,6 +86,11 @@
   color: var(--text-primary);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
+  /* Same clean-edge treatment as the film. */
+  overflow: hidden;
+  isolation: isolate;
+  background-clip: padding-box;
+  transform: translateZ(0);
 }
 
 /* ---- Phones (< 768px): Figma "Footer / Mobile" (622:1752) ------------------

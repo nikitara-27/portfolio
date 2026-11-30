@@ -11,8 +11,9 @@ import Resume from './sections/Resume'
 import HomewardCaseStudy from './pages/HomewardCaseStudy'
 import BostonHacksCaseStudy from './pages/BostonHacksCaseStudy'
 import ImmigrationEnforcementReporterCaseStudy from './pages/ImmigrationEnforcementReporterCaseStudy'
-import { HIDDEN_PATHS, PLAY_PATH } from './config/hidden'
+import { HIDDEN_PATHS, PLAY_PATH, SHOW_PLAY } from './config/hidden'
 import { CASE_STUDIES_ID } from './hooks/useWorkLinkHandler'
+
 
 // Dev-only gallery of the shared components, for checking against Figma.
 const ComponentPreview = import.meta.env.DEV ? lazy(() => import('./pages/ComponentPreview')) : null
@@ -32,7 +33,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing key={homeKey} />} />
         <Route path="/about" element={<About />} />
-        {!HIDDEN_PATHS.includes(PLAY_PATH) && <Route path={PLAY_PATH} element={<Play />} />}
+        {/* Play: only while switched on (src/config/hidden.js). When the flag is
+            off, the build drops the page's code entirely. */}
+        {SHOW_PLAY && <Route path={PLAY_PATH} element={<Play />} />}
         <Route path="/resume" element={<Resume />} />
         <Route path="/work/homeward" element={<HomewardCaseStudy />} />
         <Route path="/work/bostonhacks" element={<BostonHacksCaseStudy />} />

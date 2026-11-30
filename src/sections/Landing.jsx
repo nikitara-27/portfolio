@@ -7,7 +7,7 @@ import bhacksMockup from '../assets/images/bhacks-mockup.jpg'
 import buSparkLogo from '../assets/images/logos/bu-spark.png'
 import figmaLogo from '../assets/images/logos/figma.png'
 import bostonHacksLogo from '../assets/images/logos/bostonhacks-white.png'
-import { HIDDEN, isHiddenPath } from '../config/hidden'
+import { isHiddenPath, SHOW_BENDI_CASE_STUDY } from '../config/hidden'
 import { CASE_STUDIES_ID } from '../hooks/useWorkLinkHandler'
 import styles from './Landing.module.css'
 
@@ -45,17 +45,20 @@ const PROJECTS = [
     image: bhacksMockup,
     imageAlt: 'BostonHacks 2025 brand shown on a laptop',
   },
-  {
-    // No case study yet, so no link or image. Hidden via src/config/hidden.js.
-    title: 'Bendi Wellness',
-    hidden: !HIDDEN.showBendiCaseStudy,
-    description: 'Product design for a prenatal yoga and wellness web app. Case study coming soon.',
-    tags: ['Product Design', 'Web App'],
-  },
 ]
 
-// Projects switched off in src/config/hidden.js are left out entirely.
-const SHOWN_PROJECTS = PROJECTS.filter(({ hidden, href }) => !hidden && !isHiddenPath(href))
+// Bendi Wellness: no case study yet, so no link or image. Only added while
+// it's switched on (src/config/hidden.js), so the production build leaves it out.
+if (SHOW_BENDI_CASE_STUDY) {
+  PROJECTS.push({
+    title: 'Bendi Wellness',
+    description: 'Product design for a prenatal yoga and wellness web app. Case study coming soon.',
+    tags: ['Product Design', 'Web App'],
+  })
+}
+
+// Projects whose page is switched off in src/config/hidden.js are left out.
+const SHOWN_PROJECTS = PROJECTS.filter(({ href }) => !isHiddenPath(href))
 
 const EXPERIENCE = [
   { name: 'BU Spark!', role: 'UX Design Intern', logo: 'spark' },
@@ -96,7 +99,7 @@ function Landing() {
           </h2>
 
           <div className={styles.grid}>
-            {SHOWN_PROJECTS.map(({ hidden: _hidden, ...project }, i) => (
+            {SHOWN_PROJECTS.map((project, i) => (
               <ProjectCard key={project.title} {...project} priority={i === 0} />
             ))}
           </div>

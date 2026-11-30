@@ -7,9 +7,8 @@ const YEAR = new Date().getFullYear()
 const PHONE_QUERY = '(max-width: 767.98px)'
 
 // Figma "Footer" (504:190): a frosted film bar over tissue paper. The tissue
-// is drawn by confettiFooter.js (reacts to cursor, touch and tilt; click or
-// tap = confetti burst; respects prefers-reduced-motion). Text on the film is
-// always #141414.
+// is drawn by confettiFooter.js (reacts to cursor, touch and tilt; respects
+// prefers-reduced-motion). Text on the film is always #141414.
 function Footer() {
   const footerRef = useRef(null)
   const filmRef = useRef(null)
