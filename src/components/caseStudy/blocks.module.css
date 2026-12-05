@@ -371,9 +371,10 @@
   will-change: transform;
 }
 
-/* Progress cue: the screen nearest the middle. */
+/* Progress cue: the current step's label. */
 .journeyScrub .journeyLabel {
   color: var(--text-secondary);
+  transition: color 200ms ease;
 }
 
 .journeyScrub [data-current] .journeyLabel {

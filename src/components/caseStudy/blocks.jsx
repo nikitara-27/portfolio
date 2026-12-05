@@ -279,7 +279,7 @@ function ZoomButton({ onOpen, className, children }) {
 //   holds still a moment, then glides left as you scroll (slowed and
 //   smoothed, see JourneyScrub), from the first screen on the column's left
 //   edge to the last on the page's right margin, holds, then lets go. The
-//   label of the screen nearest the middle turns accent.
+//   current step's label (from the scroll progress) turns accent.
 // - Under 768px: a native swipe row (snaps one screen at a time, the next one
 //   peeking in) with a "Swipe →" hint that goes after the first swipe.
 // - Reduced motion (any width): a native scrollable row with arrow buttons.
@@ -378,20 +378,10 @@ function JourneyScrub({ steps, onOpen }) {
       // Hold the stage where the smoothed position says it is.
       const hold = outside(into) - outside(v)
       stage.style.transform = Math.abs(hold) > 0.5 ? `translate3d(0, ${hold}px, 0)` : ''
-      // Progress cue: the screen nearest the middle of the column.
-      const rect = track.getBoundingClientRect()
-      const middle = rect.left + rect.width / 2
-      let best = 0
-      let bestDist = Infinity
-      list.querySelectorAll('img').forEach((img, i) => {
-        const b = img.getBoundingClientRect()
-        const d = Math.abs(b.left + b.width / 2 - middle)
-        if (d < bestDist) {
-          bestDist = d
-          best = i
-        }
-      })
-      setCurrent(best)
+      // Progress cue from the (smoothed) progress, so it matches what's on
+      // screen: Getting started at the start, Ask Penny at the end and
+      // through the hold. React skips the update if it hasn't changed.
+      setCurrent(Math.round(p * (steps.length - 1)))
     }
 
     const tick = (now) => {
@@ -446,7 +436,7 @@ function JourneyScrub({ steps, onOpen }) {
       stage.style.transform = ''
       track.style.height = ''
     }
-  }, [])
+  }, [steps.length])
 
   return (
     <div ref={trackRef} className={styles.journeyTrack}>
