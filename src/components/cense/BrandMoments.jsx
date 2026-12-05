@@ -3,7 +3,7 @@ import { PHONE, REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
 import styles from './cense.module.css'
 
 // 04 Design system, "Why a galaxy? / Why Penny?" (Cense case study).
-// Desktop: one block (image left, heading + text right) stays pinned for
+// Desktop: one block (heading, then image left + text right) stays pinned for
 // about one extra screen of scrolling; halfway through, it cross-fades from
 // the galaxy to Penny, and back when scrolling up.
 // Phones and reduced motion: no pinning or fades; both states one after
@@ -16,13 +16,15 @@ const STATES = [
     title: 'Why a galaxy?',
     image: (
       <span className={styles.paletteFrame}>
-        <img
-          // Swap in palette.png here if it's added.
-          src={`${IMG}/colorpalette.png`}
-          alt="Cense color system: violet, light blue, indigo-black, deep navy and white, plus soft coral, amber flame and light green"
-          className={styles.palette}
-          loading="lazy"
-        />
+        {/* Cropped to the Primary and Secondary palettes only. */}
+        <span className={styles.paletteCrop}>
+          <img
+            src={`${IMG}/colorpalette.png`}
+            alt="Cense color palette. Primary: violet, light blue, indigo-black, deep navy and white. Secondary: off-white, soft coral, amber flame and light green"
+            className={styles.palette}
+            loading="lazy"
+          />
+        </span>
       </span>
     ),
     text: [
@@ -51,15 +53,17 @@ const STATES = [
 function BrandState({ title, image, text, credit, layered, active }) {
   return (
     <div className={`${styles.brandState} ${layered ? styles.brandLayer : ''}`} data-active={active || undefined}>
-      <div className={styles.brandMedia}>{image}</div>
-      <div className={styles.brandText}>
-        <h3 className={`${styles.brandTitle} t-h4`}>{title}</h3>
-        {text.map((paragraph) => (
-          <p key={paragraph} className="t-body-sm">
-            {paragraph}
-          </p>
-        ))}
-        {credit && <p className={`${styles.brandCredit} t-body-sm`}>{credit}</p>}
+      <h3 className={`${styles.brandTitle} t-h4`}>{title}</h3>
+      <div className={styles.brandRow}>
+        <div className={styles.brandMedia}>{image}</div>
+        <div className={styles.brandText}>
+          {text.map((paragraph) => (
+            <p key={paragraph} className="t-body-sm">
+              {paragraph}
+            </p>
+          ))}
+          {credit && <p className={`${styles.brandCredit} t-body-sm`}>{credit}</p>}
+        </div>
       </div>
     </div>
   )
