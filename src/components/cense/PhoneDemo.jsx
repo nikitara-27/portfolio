@@ -10,8 +10,11 @@ import styles from './cense.module.css'
 // demo = {
 //   screens: [{ id, image, tabBar }]  // tabBar: height of the baked-in bar (cqw or CSS length)
 //   targets: { id: { screen, center: [x, y], press: { box: [left, top, width, height], round, bg } } }
-//   steps:   [{ screen, enter: 'push' | 'back' | 'swap', dwell, scroll: 'end' | cqw, hold, tap: targetId }]
-//            (scroll + hold are skipped when the screen fits the phone)
+//   steps:   [{ screen, enter: 'push' | 'back' | 'swap', dwell, scroll: 'end' | cqw, scrollMs, hold,
+//              back (ms to scroll back to the top after the hold), tap: targetId }]
+//            (scroll, hold and back are skipped when the screen fits the phone)
+//   If the steps end back on the first screen at the top, the loop just
+//   continues (no fade back).
 //   startDelay,
 // }
 // Positions are in cqw (percent of the screen's width) on the screenshots.

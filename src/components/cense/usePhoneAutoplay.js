@@ -250,9 +250,9 @@ async function play(root, demo, run) {
   }
 
   // 'end' = the bottom of the screen; a number = that many cqw down.
-  const scroll = (to) => {
+  const scroll = (to, duration = T.scroll) => {
     const max = maxScroll(current)
-    return scrollTo(current, to === 'end' ? max : Math.min(max, (to * root.clientWidth) / 100), T.scroll)
+    return scrollTo(current, to === 'end' ? max : Math.min(max, (to * root.clientWidth) / 100), duration)
   }
 
   function carryScroll(from, to) {
@@ -305,6 +305,8 @@ async function play(root, demo, run) {
   // Loop end: the screen scrolls back to the top while the first screen
   // fades in over it; then everything underneath resets and the overlay goes.
   const restart = async () => {
+    // Already back on the first frame (the steps returned there): just go on.
+    if (current === first && !scrolled.get(first)) return false
     const back = scrollTo(current, 0, T.scrollBack)
     const lead = Math.max(0, T.scrollBack - T.restart)
     await run.wait(lead)
@@ -314,18 +316,21 @@ async function play(root, demo, run) {
       swapBars(current, first),
     ])
     reset()
+    return true
   }
 
   for (;;) {
     for (const [i, step] of steps.entries()) {
       if (i > 0) await Promise.all([go(step.screen, step.enter ?? 'push'), hideDot()])
       await run.wait(step.dwell)
-      // Screens no taller than the phone skip the scroll and the hold.
-      if (step.scroll != null && (await scroll(step.scroll))) await run.wait(step.hold ?? T.scrollHold)
+      // Screens no taller than the phone skip the scroll, hold and scroll back.
+      if (step.scroll != null && (await scroll(step.scroll, step.scrollMs))) {
+        await run.wait(step.hold ?? T.scrollHold)
+        if (step.back) await scrollTo(current, 0, step.back)
+      }
       if (step.tap) await tap(step.tap)
     }
-    await restart()
-    await run.wait(T.loopWait)
+    if (await restart()) await run.wait(T.loopWait)
   }
 }
 

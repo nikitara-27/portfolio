@@ -5,7 +5,8 @@ import styles from './cense.module.css'
 // Decision 1 "after" phone (Cense case study): the card home screen with its
 // "Next steps / Card details" switch.
 // - On the page: an autoplaying walkthrough (PhoneDemo, shared with
-//   Decision 2): the finger taps Card details and the screen cross-fades.
+//   Decision 2): each tab scrolls down and back up, and the finger taps
+//   between Next steps and Card details.
 // - Clicked: opens larger in the lightbox, where you scroll the screen and
 //   tap the tabs yourself (real buttons with aria-pressed). The app's tab bar
 //   stays pinned to the bottom of the phone.
@@ -47,19 +48,25 @@ const DEMO = {
     { id: 'details', image: SCREENS[1].image, tabBar: SCREENS[1].tabBar },
   ],
   targets: {
-    // The Card details tab, on the lavender switch track.
+    // The two tabs of the switch, on the lavender track.
     details: {
       screen: 'next',
       center: [TAB_BOXES[1].left + TAB_BOXES[1].width / 2, SWITCH_TOP + SWITCH_HEIGHT / 2],
       press: { box: [TAB_BOXES[1].left, SWITCH_TOP, TAB_BOXES[1].width, SWITCH_HEIGHT], round: '999px', bg: '#eceaf6' },
     },
+    next: {
+      screen: 'details',
+      center: [TAB_BOXES[0].left + TAB_BOXES[0].width / 2, SWITCH_TOP + SWITCH_HEIGHT / 2],
+      press: { box: [TAB_BOXES[0].left, SWITCH_TOP, TAB_BOXES[0].width, SWITCH_HEIGHT], round: '999px', bg: '#eceaf6' },
+    },
   },
+  // Each tab: top, scroll to the bottom, hold, scroll back up, then tap the
+  // other tab (a tab switch is a quick cross-fade, not a push). It ends back
+  // on Next steps at the top, so the loop carries straight on.
   steps: [
-    // Top of the screen, then scroll to the bottom and hold, then tap.
-    { screen: 'next', dwell: 1500, scroll: 'end', tap: 'details' },
-    // A tab switch is a screenshot swap: quick cross-fade, not a push. It
-    // keeps the scroll position, so Card details is already at its bottom.
-    { screen: 'details', enter: 'swap', dwell: 2800, scroll: 'end' },
+    { screen: 'next', dwell: 1500, scroll: 'end', scrollMs: 1400, hold: 1000, back: 1000, tap: 'details' },
+    { screen: 'details', enter: 'swap', dwell: 1500, scroll: 'end', scrollMs: 1200, hold: 1000, back: 1000, tap: 'next' },
+    { screen: 'next', enter: 'swap', dwell: 1000 },
   ],
   startDelay: 600,
 }
