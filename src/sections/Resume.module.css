@@ -65,7 +65,7 @@
   border-top: 1px solid var(--border-line);
 }
 
-/* 260px label column: one confetti dot + mono caps label. */
+/* 260px label column: one accent dot + mono caps label. */
 .label {
   display: flex;
   flex: none;
@@ -81,6 +81,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  background: var(--accent);
 }
 
 .entries {

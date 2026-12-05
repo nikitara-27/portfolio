@@ -14,10 +14,9 @@ import styles from './CaseStudyPage.module.css'
 // meta: [{ label, value, href? }]
 // hero: { src, alt } (omit for the #F2F2F0 placeholder), or heroContent: any
 //   element that fills the hero frame (e.g. <CenseHero fill />).
-// summary: optional [{ label, text }] shown in a mint strip under the hero.
+// summary: optional [{ label, text }] shown in a tint strip under the hero.
 // metaFit: lay the meta row out at natural widths (one line on desktop)
 //   instead of equal columns; for rows with long values.
-// accent: colour for the section numbers and header dot (default grey / tomato).
 // className: extra class on <main> for page-specific styles.
 // next: { href, title, description, shortDescription, image, imageAlt, thumbnail? }
 //   shortDescription: 2–4 words shown in place of the title on phones.
@@ -33,7 +32,6 @@ function CaseStudyPage({
   summary,
   sections,
   next,
-  accent,
   className,
   cursor = 'dot',
 }) {
@@ -56,7 +54,7 @@ function CaseStudyPage({
 
   return (
     <>
-      <main id="main" tabIndex={-1} className={className} style={accent ? { '--case-accent': accent } : undefined}>
+      <main id="main" tabIndex={-1} className={className}>
         <header className={`container ${styles.header}`}>
           <Link to="/" className={`${styles.back} t-body-sm`}>
             ← All work

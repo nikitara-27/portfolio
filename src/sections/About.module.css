@@ -163,12 +163,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--confetti-cobalt);
-}
-
-/* The last chapter ("Next") gets a tomato dot. */
-.dotNext {
-  background: var(--confetti-tomato);
+  background: var(--accent);
 }
 
 /* Same 2px dotted rule as the section header. */

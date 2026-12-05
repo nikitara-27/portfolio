@@ -314,7 +314,7 @@
 .pullText {
   max-width: 32em;
   margin: 0;
-  color: var(--case-accent, var(--text-primary));
+  color: var(--accent);
 }
 
 .pullText p {
@@ -377,7 +377,7 @@
 }
 
 .journeyScrub [data-current] .journeyLabel {
-  color: var(--case-accent, var(--accent-purple));
+  color: var(--accent);
 }
 
 /* Phones and reduced motion: a native sideways-scrolling row. */

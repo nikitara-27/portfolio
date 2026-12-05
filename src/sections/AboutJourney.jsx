@@ -20,7 +20,7 @@ const CHAPTERS = [
   { title: 'Graphic design @ BU', text: 'Type, layout and print. Learning to make things intentional.' },
   { title: 'Intro to web design', text: 'The class that pulled me toward interfaces and the people using them.' },
   { title: 'Spark!, BostonHacks & internships', text: 'Designing for real users, clients and teams.' },
-  { title: 'Next', text: 'Looking for my first product design role — new grad 2027.', isNext: true },
+  { title: 'Next', text: 'Looking for my first product design role — new grad 2027.' },
 ]
 
 // Side-scrolling chapter track with ←/→ buttons. Each button is dark while it
@@ -98,10 +98,10 @@ function JourneyTrack() {
         aria-label="Design journey chapters"
         data-lenis-prevent-wheel
       >
-        {CHAPTERS.map(({ title, text, isNext }, i) => (
+        {CHAPTERS.map(({ title, text }, i) => (
           <li key={title} className={styles.panel}>
             <div className={styles.connector} aria-hidden="true">
-              <span className={`${styles.dot} ${isNext ? styles.dotNext : ''}`} />
+              <span className={styles.dot} />
               <span className={styles.line} />
             </div>
             <span className={`${styles.chapter} t-tag`}>Ch. {i + 1}</span>

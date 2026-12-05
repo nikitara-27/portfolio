@@ -43,7 +43,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--case-accent, var(--confetti-tomato));
+  background: var(--accent);
 }
 
 .title {
@@ -140,7 +140,7 @@
   margin: 0;
   padding: 32px 40px;
   border-radius: var(--radius);
-  background: var(--accent-mint);
+  background: var(--tint);
 }
 
 .summaryItem {
@@ -213,13 +213,13 @@
   background: var(--border-line);
 }
 
-/* Current section: black text, tomato dot. */
+/* Current section: black text, accent dot. */
 .contentsLink[aria-current='location'] {
   color: var(--text-primary);
 }
 
 .contentsLink[aria-current='location'] .contentsDot {
-  background: var(--confetti-tomato);
+  background: var(--accent);
 }
 
 .column {
@@ -248,7 +248,7 @@
 }
 
 .sectionNumber {
-  color: var(--case-accent, var(--text-secondary));
+  color: var(--accent);
 }
 
 /* ---- Next project ----------------------------------------------------------- */
@@ -304,7 +304,7 @@
 
 .nextArrow {
   flex: none;
-  color: var(--accent-link);
+  color: var(--accent);
   transition: transform 200ms ease;
 }
 

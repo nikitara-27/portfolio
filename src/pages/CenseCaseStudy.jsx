@@ -267,7 +267,6 @@ function CenseCaseStudy() {
       summary={SUMMARY}
       sections={SECTIONS}
       next={NEXT}
-      accent="var(--accent-purple)"
       className={styles.page}
     />
   )

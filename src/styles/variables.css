@@ -12,40 +12,21 @@
   --border-line: #e8e8e6; /* dividers, card + tag outlines */
   --border-image: #d9d9d6; /* 1px outline around project card covers */
 
-  /* Text — black on white; never grey on film or tissue */
-  --text-primary: #141414; /* all headings + body; required on film/tissue */
+  /* Text — black on white; never grey on the footer film */
+  --text-primary: #141414; /* all headings + body; required on the footer film */
   --text-secondary: #5c5c5c; /* captions, meta, labels — plain white areas only */
 
-  /* UI accent — used sparingly */
-  --accent-link: #2e5bff; /* links, project-card arrows */
-  --accent-pop: #ff5b3a; /* sparkle icons in section headers */
-  --accent-mint: #e8f6ee; /* rarely used secondary accent */
-  --accent-purple: #7c5cd6; /* Cense pull quotes + section numbers (4.8:1 on white) */
-
-  /* Confetti — dots only (nav mark, list dots, intro facts) */
-  --confetti-tomato: #ff5b3a;
-  --confetti-cobalt: #2e5bff;
-  --confetti-green: #21a35a;
-  --confetti-pink: #ff7ab6;
-  --confetti-yellow: #ffc531;
-  --confetti-lilac: #8b7bff;
-  --confetti-sky: #4cc3ff;
-
-  /* Tissue paper — footer only, multiply blend at 70–90% opacity */
-  --tissue-red: #e5655b;
-  --tissue-green: #86c76f;
-  --tissue-blue: #5f82da;
-  --tissue-yellow: #f1d54e;
-  --tissue-pink: #e39bc8;
-  --tissue-sky: #6fc2df;
-  --tissue-cherry: #d93f3a;
-  --tissue-leaf: #5dae5e;
-  --tissue-paper: #d9d6cf;
+  /* One accent, one tint. Accent: links, arrows, section numbers, pull
+     quotes, the active-nav dot, focus outlines, footer link hover (6.5:1 on
+     white, 5.6:1 on the tint). Tint: the case study summary strip and very
+     light hover backgrounds only; never text. */
+  --accent: #4b4fc4; /* Blueberry */
+  --tint: #e3eefb; /* Sky */
 
   /* Cursor star (from the favicon files, per CLAUDE.md) */
   --cursor-star: #ecd666;
 
-  /* Frosted film over the footer tissue */
+  /* Frosted film in the footer */
   --film-bg: rgba(255, 255, 255, 0.6);
   --film-bg-strong: rgba(255, 255, 255, 0.7);
   --film-border: rgba(255, 255, 255, 0.7);

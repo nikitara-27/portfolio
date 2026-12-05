@@ -35,7 +35,7 @@
   white-space: nowrap;
 }
 
-/* One confetti dot per fact, centred on the first line (so it stays put when
+/* One accent dot per fact, centred on the first line (so it stays put when
    a fact wraps on narrow screens). */
 .factDot {
   flex: none;
@@ -43,6 +43,7 @@
   height: 8px;
   margin-top: calc(var(--type-body-sm-size) * var(--type-body-sm-lh) / 2 - 4px);
   border-radius: 50%;
+  background: var(--accent);
 }
 
 @media (max-width: 1024px) {

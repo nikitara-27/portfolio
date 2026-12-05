@@ -9,7 +9,6 @@ import styles from './Resume.module.css'
 const SECTIONS = [
   {
     label: 'Experience',
-    color: 'var(--confetti-tomato)',
     entries: [
       {
         org: 'Bendi Wellness',
@@ -39,7 +38,6 @@ const SECTIONS = [
   },
   {
     label: 'Projects',
-    color: 'var(--confetti-green)',
     entries: [
       {
         org: 'Cense',
@@ -53,7 +51,6 @@ const SECTIONS = [
   },
   {
     label: 'Leadership',
-    color: 'var(--confetti-cobalt)',
     entries: [
       {
         org: 'Figma',
@@ -78,10 +75,10 @@ const SKILLS = [
   { group: 'AI & Code', items: ['Claude', 'Figma Make', 'HTML', 'CSS', 'JavaScript', 'R'] },
 ]
 
-function SectionLabel({ children, color, id }) {
+function SectionLabel({ children, id }) {
   return (
     <h2 id={id} className={`${styles.label} t-label`}>
-      <span className={styles.labelDot} style={{ background: color }} aria-hidden="true" />
+      <span className={styles.labelDot} aria-hidden="true" />
       {children}
     </h2>
   )
@@ -137,9 +134,9 @@ function Resume() {
         </header>
 
         <div className={`container ${styles.body}`}>
-          {SECTIONS.map(({ label, color, entries }) => (
+          {SECTIONS.map(({ label, entries }) => (
             <section key={label} className={styles.section} aria-labelledby={`resume-${label}`}>
-              <SectionLabel id={`resume-${label}`} color={color}>
+              <SectionLabel id={`resume-${label}`}>
                 {label}
               </SectionLabel>
               <div className={styles.entries}>
@@ -151,7 +148,7 @@ function Resume() {
           ))}
 
           <section className={styles.section} aria-labelledby="resume-skills">
-            <SectionLabel id="resume-skills" color="var(--confetti-pink)">
+            <SectionLabel id="resume-skills">
               Skills
             </SectionLabel>
             <div className={styles.skills}>

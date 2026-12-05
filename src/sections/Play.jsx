@@ -6,9 +6,9 @@ import { PLAY_PROJECTS } from '../data/playProjects'
 // Figma "Play — FINAL" (531:375). The gallery reads from
 // src/data/playProjects.js and stays hidden until that list has entries.
 const FACTS = [
-  { text: 'Print, Riso + zines', color: 'var(--confetti-tomato)' },
-  { text: 'Motion + campaigns', color: 'var(--confetti-cobalt)' },
-  { text: 'Data visualization', color: 'var(--confetti-green)' },
+  { text: 'Print, Riso + zines' },
+  { text: 'Motion + campaigns' },
+  { text: 'Data visualization' },
 ]
 
 function Play() {

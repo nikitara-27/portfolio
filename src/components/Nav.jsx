@@ -93,7 +93,7 @@ export function MobileMenuPanel({ current, onClose, onHomeClick, onWorkClick, cl
   )
 }
 
-// Figma "Nav" (node 531:603). Four states: Work / Play / About put a confetti
+// Figma "Nav" (node 531:603). Four states: Work / Play / About put an accent
 // dot under the current link; Resume fills the Resume button black.
 // On mobile the links move into a full-screen menu: a modal <dialog> portaled
 // to <body>. showModal() puts it in the browser's top layer, so no ancestor's

@@ -36,7 +36,7 @@
   white-space: nowrap;
 }
 
-/* Active-page confetti dot, 7px, centered 7.6px under the label (Figma:
+/* Active-page dot, 7px, centered 7.6px under the label (Figma:
    dot top 40.5 in the links row, label bottom 32.9). */
 .link[aria-current='page']::after {
   content: '';
@@ -46,7 +46,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--confetti-tomato);
+  background: var(--accent);
   transform: translateX(-50%);
 }
 
@@ -193,7 +193,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--confetti-tomato);
+  background: var(--accent);
   transform: translateY(-50%);
 }
 

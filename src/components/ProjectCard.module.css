@@ -55,7 +55,7 @@
 }
 
 .arrow {
-  color: var(--accent-link);
+  color: var(--accent);
   transition: transform 200ms ease;
 }
 

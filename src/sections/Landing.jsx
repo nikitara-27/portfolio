@@ -15,8 +15,8 @@ import styles from './Landing.module.css'
 
 // Copy and order from the Figma "Landing — FINAL (A)" frame (516:798).
 const FACTS = [
-  { text: 'Product design intern @ Bendi Wellness', color: 'var(--confetti-tomato)' },
-  { text: 'Graphic design + advertising, BU ’27', color: 'var(--confetti-cobalt)' },
+  { text: 'Product design intern @ Bendi Wellness' },
+  { text: 'Graphic design + advertising, BU ’27' },
 ]
 
 // Order and meta lines from the Figma "Landing — FINAL (A)" square grid.

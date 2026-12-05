@@ -17,7 +17,9 @@
  * moves on its own indefinitely (WCAG 2.2.2). With prefers-reduced-motion the
  * tissue is completely still: no drift, no push and no tilt.
  */
-const TISSUE = ['#E5655B', '#86C76F', '#5F82DA', '#F1D54E', '#E39BC8', '#6FC2DF', '#D93F3A', '#5DAE5E', '#D9D6CF'];
+// Neutral placeholder greys: the colored tissue palette was retired with the
+// color system simplification; this footer is being replaced (keychains).
+const TISSUE = ['#D9D9D6', '#CFCFCB', '#E4E4E1', '#C6C6C2', '#DEDEDB', '#D2D2CE', '#BDBDB9', '#E8E8E6', '#D9D6CF'];
 
 // The resting layout comes from a fixed seed, so it's the same on every page
 // load and never reshuffles.
