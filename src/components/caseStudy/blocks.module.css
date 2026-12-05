@@ -353,6 +353,7 @@
 .journeyTrack {
   position: relative;
   width: 100%;
+  overflow-anchor: none; /* the browser never nudges the page around it */
 }
 
 .journeyStage {
@@ -361,9 +362,6 @@
   margin-right: calc(-1 * var(--bleed, 0px));
   padding-block: 4px; /* room for focus outlines */
   overflow-x: clip; /* hides the strip past the column's left edge */
-  /* While it's held after a fast flick it can sit over what follows. */
-  z-index: 1;
-  background: var(--bg-paper);
 }
 
 .journeyScrub {

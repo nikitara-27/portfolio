@@ -330,20 +330,24 @@ function JourneyList({ steps, onOpen, listRef, className, current, eager, onScro
 // - Slower: the strip's travel is spread over SLOW × as much scrolling.
 // - A catch: LEAD of the viewport height of scrolling where the strip sits
 //   pinned and still before it moves, and TAIL after it reaches the end.
-// - Smoothed: the strip follows a smoothed copy of the scroll position that
-//   eases LERP of the way toward the real one each frame (a fast flick
-//   glides instead of jumping), and stops once it's within 0.5px.
-// - Held: if a flick carries the page past the pinned part before the glide
-//   has finished, the stage is held in place (translateY) until it has, so
-//   Ask Penny is always fully shown, then eases away with the page.
+// - Smoothed: only the strip's sideways slide (translateX) follows a
+//   smoothed copy of the scroll position that eases LERP of the way toward
+//   the real one each frame, so a fast flick glides instead of jumping. It
+//   stops once it's within 0.5px.
+// - Nothing vertical is ever moved by JS: the stage sticks and lets go by
+//   native scrolling alone (position: sticky + the track's height), so the
+//   page below moves 1:1 with the scroll. In the last SNAP of the progress
+//   (and anywhere outside the pinned part) the strip jumps straight to the
+//   real position, so Ask Penny is already fully shown when the stage lets go.
 // Track height = stage height + LEAD + travel × SLOW + TAIL, where travel =
 // strip width − column width (first screen on the column's left edge, last
-// on the page's right margin).
+// on the page's right margin). Measured once the images have loaded and on
+// a debounced resize, never mid-scroll.
 const SLOW = 1.8
 const LERP = 0.08 // per 60fps frame (scaled for other frame rates)
 const LEAD = 0.25 // × viewport height
 const TAIL = 0.25 // × viewport height
-const CATCH_UP = 0.2 // used instead while the page is already past the pinned part
+const SNAP = 0.02 // of the progress, at the end: no glide
 
 function JourneyScrub({ steps, onOpen }) {
   const trackRef = useRef(null)
@@ -362,25 +366,21 @@ function JourneyScrub({ steps, onOpen }) {
     let v = 0 // the smoothed copy the strip follows
     let frame = 0
     let last = 0
+    let resizeTimer = 0
 
-    const pinnedEnd = () => lead + travel * SLOW + tail
+    const run = () => travel * SLOW
+    const progress = (t) => (run() > 0 ? Math.min(1, Math.max(0, (t - lead) / run())) : 0)
     const readInto = () => {
       const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
       into = stickyTop - track.getBoundingClientRect().top
     }
-    // How far past either end of the pinned part a scroll position is.
-    const outside = (t) => (t < 0 ? t : t > pinnedEnd() ? t - pinnedEnd() : 0)
 
     const paint = () => {
-      const run = travel * SLOW
-      const p = run > 0 ? Math.min(1, Math.max(0, (v - lead) / run)) : 0
+      const p = progress(v)
       list.style.transform = `translate3d(${-p * travel}px, 0, 0)`
-      // Hold the stage where the smoothed position says it is.
-      const hold = outside(into) - outside(v)
-      stage.style.transform = Math.abs(hold) > 0.5 ? `translate3d(0, ${hold}px, 0)` : ''
       // Progress cue from the (smoothed) progress, so it matches what's on
       // screen: Getting started at the start, Ask Penny at the end and
-      // through the hold. React skips the update if it hasn't changed.
+      // through the tail. React skips the update if it hasn't changed.
       setCurrent(Math.round(p * (steps.length - 1)))
     }
 
@@ -389,9 +389,11 @@ function JourneyScrub({ steps, onOpen }) {
       readInto()
       const dt = last ? Math.min(64, now - last) : 16.7
       last = now
-      const k = 1 - Math.pow(1 - (outside(into) ? CATCH_UP : LERP), dt / 16.7)
       const gap = into - v
-      v = Math.abs(gap) <= 0.5 ? into : v + gap * k
+      // Snap at the end of the strip and outside the pinned part.
+      const snap = progress(into) >= 1 - SNAP || into < 0 || into > lead + run() + tail
+      if (snap || Math.abs(gap) <= 0.5) v = into
+      else v += gap * (1 - Math.pow(1 - LERP, dt / 16.7))
       paint()
       if (v !== into) frame = requestAnimationFrame(tick)
       else last = 0
@@ -411,29 +413,43 @@ function JourneyScrub({ steps, onOpen }) {
       lead = window.innerHeight * LEAD
       tail = window.innerHeight * TAIL
       stage.style.setProperty('--stage-h', `${stage.offsetHeight}px`)
-      track.style.height = `${stage.offsetHeight + lead + travel * SLOW + tail}px`
+      track.style.height = `${stage.offsetHeight + lead + run() + tail}px`
       // No glide on load or resize: jump straight to the right place.
       readInto()
       v = into
       paint()
     }
 
+    const onResize = () => {
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(measure, 150)
+    }
+
+    let cancelled = false
     measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(track)
-    ro.observe(list)
+    // Once every image has loaded (they're eager), measure one final time.
     const imgs = [...list.querySelectorAll('img')]
-    imgs.forEach((img) => img.addEventListener('load', measure))
+    Promise.all(
+      imgs.map((img) =>
+        img.complete
+          ? null
+          : new Promise((done) => {
+              img.addEventListener('load', done, { once: true })
+              img.addEventListener('error', done, { once: true })
+            }),
+      ),
+    ).then(() => {
+      if (!cancelled) measure()
+    })
     window.addEventListener('scroll', kick, { passive: true })
-    window.addEventListener('resize', measure)
+    window.addEventListener('resize', onResize)
     return () => {
+      cancelled = true
       cancelAnimationFrame(frame)
-      ro.disconnect()
-      imgs.forEach((img) => img.removeEventListener('load', measure))
+      clearTimeout(resizeTimer)
       window.removeEventListener('scroll', kick)
-      window.removeEventListener('resize', measure)
+      window.removeEventListener('resize', onResize)
       list.style.transform = ''
-      stage.style.transform = ''
       track.style.height = ''
     }
   }, [steps.length])
