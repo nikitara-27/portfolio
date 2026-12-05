@@ -261,6 +261,265 @@
   margin: 0;
 }
 
+/* ---- Open columns (pain points, stats) ------------------------------------- */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.columnItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-image);
+}
+
+.columnStat {
+  gap: 10px;
+}
+
+.columnValue,
+.columnTitle {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.columnText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ---- Pull quote ------------------------------------------------------------ */
+.pullQuote {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding-block: 8px;
+}
+
+.pullQuestion,
+.pullCite {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.pullText {
+  max-width: 32em;
+  margin: 0;
+  color: var(--case-accent, var(--text-primary));
+}
+
+.pullText p {
+  margin: 0;
+}
+
+/* ---- Journey strip ---------------------------------------------------------- */
+.journeyFigure {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  margin: 0;
+}
+
+.journey {
+  --journey-gap: 28px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--journey-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journeyStep {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journeyShot {
+  position: relative;
+  display: block;
+}
+
+/* Arrow centred in the gap, level with the middle of the screen. */
+.journeyStep:not(:last-child) .journeyShot::after {
+  content: '→';
+  position: absolute;
+  top: 50%;
+  right: calc(var(--journey-gap) / -2);
+  transform: translate(50%, -50%);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-sm-size);
+}
+
+/* Same height for every screen (the last one is a bit taller; it's cropped). */
+.journeyImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 780 / 1688;
+  border: 1px solid #e0e0de;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.journeyLabel {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Before → after ------------------------------------------------------- */
+.beforeAfter {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) auto minmax(0, 260px);
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  padding: 32px 32px 24px;
+  border-radius: var(--radius);
+  background: var(--bg-placeholder);
+}
+
+.baItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+/* Phone screenshot frame: keeps its rounded device corners. */
+.baPhone {
+  position: relative;
+  display: block;
+  width: min(100%, 220px);
+  aspect-ratio: 220 / 476;
+  overflow: hidden;
+  border: 1px solid #dbdbd9;
+  border-radius: 16px;
+  background: var(--bg-paper);
+}
+
+.baImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.baLabel {
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.baArrow {
+  color: var(--text-secondary);
+  font-weight: var(--weight-regular);
+  /* Level with the phones, not the phones + labels. */
+  margin-bottom: 34px;
+}
+
+/* ---- Image beside text ---------------------------------------------------- */
+.imageText {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.imageTextTitle {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.imageTextRow {
+  display: grid;
+  grid-template-columns: minmax(0, 460fr) minmax(0, 392fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.imageTextMedia {
+  position: relative;
+  aspect-ratio: 460 / 320;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.imageTextBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text-secondary);
+}
+
+.imageTextBody p {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  /* Short stats stay three across. */
+  .columns:has(.columnStat) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* Journey: a sideways-scrolling row, bleeding to the screen edges. */
+  .journey {
+    --journey-gap: 24px;
+    display: flex;
+    margin-inline: calc(-1 * var(--page-margin));
+    padding-inline: var(--page-margin);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-margin);
+    scrollbar-width: none;
+  }
+
+  .journey::-webkit-scrollbar {
+    display: none;
+  }
+
+  .journeyStep {
+    flex: none;
+    width: 140px;
+    scroll-snap-align: start;
+  }
+
+  .beforeAfter {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 24px 16px 20px;
+  }
+
+  .baArrow {
+    margin-bottom: 44px;
+  }
+
+  .imageTextRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
 /* ---- Mobile --------------------------------------------------------------------- */
 @media (max-width: 720px) {
   .hmw {

@@ -12,12 +12,31 @@ import styles from './CaseStudyPage.module.css'
 //
 // sections: [{ id, title, content }] — numbered 01, 02, … automatically.
 // meta: [{ label, value, href? }]
-// hero: { src, alt } (omit for the #F2F2F0 placeholder)
+// hero: { src, alt } (omit for the #F2F2F0 placeholder), or heroContent: any
+//   element that fills the hero frame (e.g. <CenseHero fill />).
+// summary: optional [{ label, text }] shown in a mint strip under the hero.
+// metaFit: lay the meta row out at natural widths (one line on desktop)
+//   instead of equal columns; for rows with long values.
+// accent: colour for the section numbers and header dot (default grey / tomato).
+// className: extra class on <main> for page-specific styles.
 // next: { href, title, description, shortDescription, image, imageAlt, thumbnail? }
 //   shortDescription: 2–4 words shown in place of the title on phones.
 //   thumbnail: optional separate image for the phone card; falls back to image.
 // cursor: 'dot' (default for every case study) or 'star'.
-function CaseStudyPage({ label, title, meta = [], hero, sections, next, cursor = 'dot' }) {
+function CaseStudyPage({
+  label,
+  title,
+  meta = [],
+  metaFit = false,
+  hero,
+  heroContent,
+  summary,
+  sections,
+  next,
+  accent,
+  className,
+  cursor = 'dot',
+}) {
   usePageCursor(cursor)
   const activeId = useActiveSection(sections)
   const listRef = useRef(null)
@@ -37,7 +56,7 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next, cursor =
 
   return (
     <>
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className={className} style={accent ? { '--case-accent': accent } : undefined}>
         <header className={`container ${styles.header}`}>
           <Link to="/" className={`${styles.back} t-body-sm`}>
             ← All work
@@ -47,7 +66,7 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next, cursor =
             Case study · {label}
           </p>
           <h1 className={`${styles.title} t-display`}>{title}</h1>
-          <dl className={styles.meta}>
+          <dl className={`${styles.meta} ${metaFit ? styles.metaFit : ''}`}>
             {meta.map(({ label: name, value, href }) => (
               <div key={name} className={styles.metaItem}>
                 <dt className="t-label">{name}</dt>
@@ -66,12 +85,27 @@ function CaseStudyPage({ label, title, meta = [], hero, sections, next, cursor =
         </header>
 
         <div className={`container ${styles.hero}`}>
-          {hero ? (
+          {heroContent ? (
+            <div className={`${styles.heroImage} ${styles.heroFrame}`}>{heroContent}</div>
+          ) : hero ? (
             <img src={hero.src} alt={hero.alt} className={styles.heroImage} fetchPriority="high" />
           ) : (
             <div className={`${styles.heroImage} ${styles.placeholder} t-body-sm`}>Hero mockup</div>
           )}
         </div>
+
+        {summary && (
+          <div className={`container ${styles.summaryWrap}`}>
+            <dl className={styles.summary}>
+              {summary.map(({ label: name, text }) => (
+                <div key={name} className={styles.summaryItem}>
+                  <dt className="t-ui">{name}</dt>
+                  <dd className="t-body">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
 
         <div className={`container ${styles.body}`}>
           <nav className={styles.contents} aria-label="Contents">

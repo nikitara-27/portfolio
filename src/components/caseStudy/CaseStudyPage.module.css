@@ -43,7 +43,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--confetti-tomato);
+  background: var(--case-accent, var(--confetti-tomato));
 }
 
 .title {
@@ -68,6 +68,23 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+}
+
+/* metaFit: natural widths spread across one line; wraps if it can't fit. */
+.metaFit {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 24px;
+  row-gap: 20px;
+}
+
+.metaFit .metaItem {
+  flex: 0 1 auto;
+}
+
+/* Six items: values one step smaller so the row fits on one line. */
+.metaFit .metaItem dd {
+  font-size: var(--type-body-sm-size);
 }
 
 .metaItem dt {
@@ -103,6 +120,43 @@
   aspect-ratio: 1488 / 820;
   border-radius: var(--radius);
   object-fit: cover;
+}
+
+/* heroContent: a positioned frame its child can fill. */
+.heroFrame {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- Summary strip: Problem / What I did / Result -------------------------- */
+.summaryWrap {
+  padding-bottom: 72px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin: 0;
+  padding: 32px 40px;
+  border-radius: var(--radius);
+  background: var(--accent-mint);
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summaryItem dt {
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.summaryItem dd {
+  margin: 0;
+  color: var(--text-primary);
 }
 
 /* ---- Body: sticky contents (260) + 900px column, 96 apart ----------------- */
@@ -194,7 +248,7 @@
 }
 
 .sectionNumber {
-  color: var(--text-secondary);
+  color: var(--case-accent, var(--text-secondary));
 }
 
 /* ---- Next project ----------------------------------------------------------- */
@@ -298,6 +352,21 @@
 
   .heroImage {
     aspect-ratio: 4 / 3;
+  }
+
+  .summaryWrap {
+    padding-bottom: 56px;
+  }
+
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+  }
+
+  /* metaFit: two columns like the default row. */
+  .metaFit .metaItem {
+    flex: 1 1 calc(50% - 12px);
   }
 
   .body {

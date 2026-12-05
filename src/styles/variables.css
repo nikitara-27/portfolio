@@ -20,6 +20,7 @@
   --accent-link: #2e5bff; /* links, project-card arrows */
   --accent-pop: #ff5b3a; /* sparkle icons in section headers */
   --accent-mint: #e8f6ee; /* rarely used secondary accent */
+  --accent-purple: #7c5cd6; /* Cense pull quotes + section numbers (4.8:1 on white) */
 
   /* Confetti — dots only (nav mark, list dots, intro facts) */
   --confetti-tomato: #ff5b3a;

@@ -1,0 +1,61 @@
+/* Cense case study (Figma 658:2319): page-only styles. */
+
+/* Balanced headings, no one-word last lines in paragraphs. */
+.page :is(h1, h2, h3, blockquote) {
+  text-wrap: balance;
+}
+
+.page :is(p, dd, figcaption) {
+  text-wrap: pretty;
+}
+
+/* ---- 03 Design decisions --------------------------------------------------- */
+.decision {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding-top: 28px;
+}
+
+.decisionLabel {
+  margin: 0;
+  color: var(--text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+/* ---- 04 Design system: Why a galaxy? / Why Penny? ------------------------- */
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+}
+
+/* Palette sheet, framed on its top-left like the Figma crop. */
+.paletteFrame,
+.pennyFrame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #eceaf6;
+}
+
+.palette {
+  position: absolute;
+  top: -11.55%;
+  left: -3.13%;
+  width: 106.15%;
+  max-width: none;
+  height: auto;
+}
+
+.penny {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 72%;
+  width: auto;
+  transform: translate(-50%, -50%);
+}

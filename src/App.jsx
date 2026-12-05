@@ -11,7 +11,8 @@ import Resume from './sections/Resume'
 import HomewardCaseStudy from './pages/HomewardCaseStudy'
 import BostonHacksCaseStudy from './pages/BostonHacksCaseStudy'
 import ImmigrationEnforcementReporterCaseStudy from './pages/ImmigrationEnforcementReporterCaseStudy'
-import { HIDDEN_PATHS, PLAY_PATH, SHOW_PLAY } from './config/hidden'
+import CenseCaseStudy from './pages/CenseCaseStudy'
+import { CENSE_PATH, HIDDEN_PATHS, PLAY_PATH, SHOW_CENSE_CASE_STUDY, SHOW_PLAY } from './config/hidden'
 import { CASE_STUDIES_ID } from './hooks/useWorkLinkHandler'
 
 
@@ -40,6 +41,8 @@ function App() {
         <Route path="/work/homeward" element={<HomewardCaseStudy />} />
         <Route path="/work/bostonhacks" element={<BostonHacksCaseStudy />} />
         <Route path="/work/immigrationenforcementreporter" element={<ImmigrationEnforcementReporterCaseStudy />} />
+        {/* Cense: localhost only for now (src/config/hidden.js). */}
+        {SHOW_CENSE_CASE_STUDY && <Route path={CENSE_PATH} element={<CenseCaseStudy />} />}
         {/* Old "Work" path: the home page, scrolled to the case studies. */}
         <Route path="/work" element={<Navigate to="/" replace state={{ scrollTargetId: CASE_STUDIES_ID }} />} />
         {/* Hidden pages (src/config/hidden.js) go to the home page. */}

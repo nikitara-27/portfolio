@@ -15,11 +15,12 @@ export function Subheading({ children }) {
   return <h3 className={`${styles.subheading} t-h3`}>{children}</h3>
 }
 
-// Grey panel with a mono label and an H2 question.
-export function HowMightWe({ children }) {
+// Grey panel with a mono label and an H2 question. label={null} drops the
+// label (when the question already starts "How might we").
+export function HowMightWe({ children, label = 'How might we' }) {
   return (
     <figure className={styles.hmw}>
-      <figcaption className={`${styles.hmwLabel} t-label`}>How might we</figcaption>
+      {label && <figcaption className={`${styles.hmwLabel} t-label`}>{label}</figcaption>}
       <blockquote className={`${styles.hmwQuote} t-h2`}>“{children}”</blockquote>
     </figure>
   )
@@ -225,5 +226,95 @@ export function Reflection({ items }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+// Open columns (3 across), each under a thin rule: a title or a big value,
+// then a short grey line. No boxes.
+export function Columns({ items }) {
+  return (
+    <ul className={styles.columns}>
+      {items.map(({ title, value, text }) => (
+        <li key={`${title ?? value}-${text}`} className={`${styles.columnItem} ${value ? styles.columnStat : ''}`}>
+          {value && <p className={`${styles.columnValue} t-h2`}>{value}</p>}
+          {title && <h3 className={`${styles.columnTitle} t-h4`}>{title}</h3>}
+          <p className={`${styles.columnText} t-body-sm`}>{text}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// A pull quote in the case accent colour, with an optional grey lead-in
+// question above it and an attribution line below. size: 'lg' (H2) or 'md'.
+export function PullQuote({ question, children, cite, size = 'lg' }) {
+  return (
+    <figure className={styles.pullQuote}>
+      {question && <p className={`${styles.pullQuestion} t-body`}>{question}</p>}
+      <blockquote className={`${styles.pullText} ${size === 'lg' ? 't-h2' : 't-h3'}`}>
+        <p>{children}</p>
+      </blockquote>
+      {cite && <figcaption className={`${styles.pullCite} t-body-sm`}>{cite}</figcaption>}
+    </figure>
+  )
+}
+
+// A row of phone screens joined by arrows, each with a short label. All
+// screens are the same height so the labels line up. On phones the row
+// scrolls sideways.
+export function Journey({ steps, caption }) {
+  return (
+    <figure className={styles.journeyFigure}>
+      <ol className={styles.journey}>
+        {steps.map(({ image, alt, label }) => (
+          <li key={label} className={styles.journeyStep}>
+            <span className={styles.journeyShot}>
+              <img src={image} alt={alt} className={styles.journeyImage} loading="lazy" />
+            </span>
+            <span className={`${styles.journeyLabel} t-body-sm`}>{label}</span>
+          </li>
+        ))}
+      </ol>
+      {caption && <figcaption className={`${styles.caption} t-body-sm`}>{caption}</figcaption>}
+    </figure>
+  )
+}
+
+// Before → after phone screens on a soft grey backdrop, each labelled.
+// Each side: { image, alt, label, position? } (position = object-position,
+// for screenshots taller than the phone frame).
+export function BeforeAfter({ before, after }) {
+  const side = ({ image, alt, label, position, content }) => (
+    <figure className={styles.baItem}>
+      <span className={styles.baPhone}>
+        {content ?? (
+          <img src={image} alt={alt} className={styles.baImage} style={position ? { objectPosition: position } : undefined} loading="lazy" />
+        )}
+      </span>
+      <figcaption className={`${styles.baLabel} t-body-sm`}>{label}</figcaption>
+    </figure>
+  )
+  return (
+    <div className={styles.beforeAfter}>
+      {side(before)}
+      <span className={`${styles.baArrow} t-h3`} aria-hidden="true">
+        →
+      </span>
+      {side(after)}
+    </div>
+  )
+}
+
+// A small heading, then an image beside a short paragraph (or paragraphs).
+// image: an element, so its framing can be set per use.
+export function ImageText({ title, image, children }) {
+  return (
+    <div className={styles.imageText}>
+      <h3 className={`${styles.imageTextTitle} t-h4`}>{title}</h3>
+      <div className={styles.imageTextRow}>
+        <div className={styles.imageTextMedia}>{image}</div>
+        <div className={`${styles.imageTextBody} t-body-sm`}>{children}</div>
+      </div>
+    </div>
   )
 }

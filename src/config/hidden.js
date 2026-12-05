@@ -10,11 +10,10 @@ export const SHOW_CONNECTING_THE_DOTS = import.meta.env.DEV
 // Bendi Wellness: its landing-page card, any Next project card that points
 // to it, and its case study route.
 export const SHOW_BENDI_CASE_STUDY = import.meta.env.DEV
-// Cense: its landing card always shows. While this is false the card says
-// "Coming soon" and isn't a link, /work/cense redirects home, and no Next
-// project card points to it. Set to true once the case study page exists
-// (add its route in App.jsx) to turn the card into a real link.
-export const SHOW_CENSE_CASE_STUDY = false
+// Cense case study (/work/cense): on localhost only while it's being built.
+// When off, /work/cense redirects home and no Next project card points to it.
+// The landing card says "Coming soon" either way (see Landing.jsx).
+export const SHOW_CENSE_CASE_STUDY = import.meta.env.DEV
 
 export const PLAY_PATH = '/play'
 export const BENDI_PATH = '/work/bendi'
