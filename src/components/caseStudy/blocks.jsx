@@ -281,17 +281,22 @@ export function Journey({ steps, caption }) {
 }
 
 // Before → after phone screens on a soft grey backdrop, each labelled.
-// Each side: { image, alt, label, position? } (position = object-position,
-// for screenshots taller than the phone frame).
+// Each side: { image, alt, label, position?, content?, note? } (position =
+// object-position, for screenshots taller than the phone frame; content
+// replaces the image with any element that fills the frame; note is a small
+// hint under the label).
 export function BeforeAfter({ before, after }) {
-  const side = ({ image, alt, label, position, content }) => (
+  const side = ({ image, alt, label, position, content, note }) => (
     <figure className={styles.baItem}>
       <span className={styles.baPhone}>
         {content ?? (
           <img src={image} alt={alt} className={styles.baImage} style={position ? { objectPosition: position } : undefined} loading="lazy" />
         )}
       </span>
-      <figcaption className={`${styles.baLabel} t-body-sm`}>{label}</figcaption>
+      <figcaption className={`${styles.baLabel} t-body-sm`}>
+        {label}
+        {note && <span className={`${styles.baNote} t-body-xs`}>{note}</span>}
+      </figcaption>
     </figure>
   )
   return (
@@ -301,20 +306,6 @@ export function BeforeAfter({ before, after }) {
         →
       </span>
       {side(after)}
-    </div>
-  )
-}
-
-// A small heading, then an image beside a short paragraph (or paragraphs).
-// image: an element, so its framing can be set per use.
-export function ImageText({ title, image, children }) {
-  return (
-    <div className={styles.imageText}>
-      <h3 className={`${styles.imageTextTitle} t-h4`}>{title}</h3>
-      <div className={styles.imageTextRow}>
-        <div className={styles.imageTextMedia}>{image}</div>
-        <div className={`${styles.imageTextBody} t-body-sm`}>{children}</div>
-      </div>
     </div>
   )
 }

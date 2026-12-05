@@ -4,12 +4,13 @@ import {
   BeforeAfter,
   Columns,
   HowMightWe,
-  ImageText,
   Journey,
   Paragraph,
   PullQuote,
   Reflection,
 } from '../components/caseStudy/blocks'
+import BrandMoments from '../components/cense/BrandMoments'
+import TabbedPhone, { TabbedPhoneNote } from '../components/cense/TabbedPhone'
 import luceMockup from '../assets/images/luce-mockup.jpg'
 import styles from './CenseCaseStudy.module.css'
 
@@ -187,11 +188,10 @@ const SECTIONS = [
               position: '50% 62%',
             },
             after: {
-              // after-constellation.png is the Next steps tab (as in Figma);
-              // after-constellation2.png is the Card details tab.
-              image: `${IMG}/after-constellation.png`,
-              alt: 'Card home: “Your first month: 2 of 3” over a constellation with two of three stars lit, then Next steps',
+              // Scrolls, with working Next steps / Card details tabs.
+              content: <TabbedPhone />,
               label: 'After · constellation on Home',
+              note: <TabbedPhoneNote />,
             },
           }}
           weighed="Duolingo-style streaks punish a missed day. Stars only light up, so progress never feels like falling behind."
@@ -234,45 +234,7 @@ const SECTIONS = [
           Katie and I built Cense’s design system in our team’s shared Figma file, so every screen, from the quiz to
           Ask Penny, pulls from the same colors, type and components.
         </Paragraph>
-        <div className={styles.brand}>
-          <ImageText
-            title="Why a galaxy?"
-            image={
-              <span className={styles.paletteFrame}>
-                <img
-                  src={`${IMG}/colorpalette.png`}
-                  alt="Cense color system: violet, light blue, indigo-black, deep navy and white, plus soft coral, amber flame and light green"
-                  className={styles.palette}
-                  loading="lazy"
-                />
-              </span>
-            }
-          >
-            <p>
-              Cense started out green, like most finance apps. Katie joked about a galaxy theme, I pitched it to the
-              team, and it gave our colors a reason to exist while making money feel less serious.
-            </p>
-          </ImageText>
-          <ImageText
-            title="Why Penny?"
-            image={
-              <span className={styles.pennyFrame}>
-                <img
-                  src={`${IMG}/astronautpenny.png`}
-                  alt="Penny, a pink pig in an astronaut suit and helmet"
-                  className={styles.penny}
-                  loading="lazy"
-                />
-              </span>
-            }
-          >
-            <p>
-              I came up with Penny, named for the alliteration, because learning from a friendly mascot is more fun
-              than reading plain text. She’s now an astronaut and the face of Ask Penny.
-            </p>
-            <p>Penny illustrated by Mabelle, one of our developers.</p>
-          </ImageText>
-        </div>
+        <BrandMoments />
       </>
     ),
   },

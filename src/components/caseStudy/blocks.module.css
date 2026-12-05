@@ -425,49 +425,17 @@
   text-align: center;
 }
 
+.baNote {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+}
+
 .baArrow {
   color: var(--text-secondary);
   font-weight: var(--weight-regular);
   /* Level with the phones, not the phones + labels. */
   margin-bottom: 34px;
-}
-
-/* ---- Image beside text ---------------------------------------------------- */
-.imageText {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-
-.imageTextTitle {
-  margin: 0;
-  color: var(--text-primary);
-}
-
-.imageTextRow {
-  display: grid;
-  grid-template-columns: minmax(0, 460fr) minmax(0, 392fr);
-  align-items: center;
-  gap: 40px;
-}
-
-.imageTextMedia {
-  position: relative;
-  aspect-ratio: 460 / 320;
-  overflow: hidden;
-  border-radius: var(--radius);
-}
-
-.imageTextBody {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  color: var(--text-secondary);
-}
-
-.imageTextBody p {
-  margin: 0;
 }
 
 @media (max-width: 720px) {
@@ -512,11 +480,6 @@
 
   .baArrow {
     margin-bottom: 44px;
-  }
-
-  .imageTextRow {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
   }
 }
 
