@@ -46,13 +46,21 @@
   color: var(--text-secondary);
 }
 
+/* Four across when there's room; a neat 2 × 2 below 1200px (never 3 + 1);
+   one column on phones. */
 .experienceList {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
   gap: 24px 72px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 1199.98px) {
+  .experienceList {
+    grid-template-columns: repeat(2, max-content);
+  }
 }
 
 .experienceItem {
@@ -128,7 +136,7 @@
   }
 
   .experienceList {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 }

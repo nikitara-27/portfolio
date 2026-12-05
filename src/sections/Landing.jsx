@@ -4,6 +4,7 @@ import ProjectCard from '../components/ProjectCard'
 import homewardMockup from '../assets/images/homeward-mockup.jpg'
 import luceMockup from '../assets/images/luce-mockup.jpg'
 import bhacksMockup from '../assets/images/bhacks-mockup.jpg'
+import bendiLogo from '../assets/images/logos/bendi-logo.png'
 import buSparkLogo from '../assets/images/logos/bu-spark.png'
 import figmaLogo from '../assets/images/logos/figma.png'
 import bostonHacksLogo from '../assets/images/logos/bostonhacks-white.png'
@@ -61,12 +62,15 @@ if (SHOW_BENDI_CASE_STUDY) {
 const SHOWN_PROJECTS = PROJECTS.filter(({ href }) => !isHiddenPath(href))
 
 const EXPERIENCE = [
+  { name: 'Bendi Wellness', role: 'Product Design Intern', logo: 'bendi' },
   { name: 'BU Spark!', role: 'UX Design Intern', logo: 'spark' },
   { name: 'Figma', role: 'Campus Leader', logo: 'figma' },
   { name: 'BostonHacks', role: 'Co-Head of Design', logo: 'bostonhacks' },
 ]
 
 function ExperienceLogo({ logo }) {
+  // Already a circle with its own colours, so no backing circle.
+  if (logo === 'bendi') return <img src={bendiLogo} alt="" className={styles.logo} width="52" height="52" />
   if (logo === 'spark') return <img src={buSparkLogo} alt="" className={styles.logo} width="52" height="52" />
   if (logo === 'figma') {
     // The PNG has white padding; Figma crops it by scaling to 166.75%.
