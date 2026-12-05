@@ -1,0 +1,163 @@
+/* Lightbox: dimmed white overlay, content centred at up to ~90% of the
+   screen height, caption underneath. */
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(2px);
+}
+
+.dialog[open] {
+  animation: lightboxIn 200ms ease-out;
+}
+
+.dialog[open]::backdrop {
+  animation: lightboxFade 200ms ease-out;
+}
+
+@keyframes lightboxIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lightboxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 5vh 72px;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+}
+
+/* Images inside: as large as fits, never past ~90% of the screen height. */
+.figure > img {
+  display: block;
+  width: auto;
+  max-width: min(90vw, 100%);
+  height: auto;
+  max-height: calc(90dvh - 48px);
+  border: 1px solid #dbdbd9;
+  border-radius: 16px;
+  background: var(--bg-paper);
+  box-shadow: 0 12px 40px rgb(20 20 20 / 0.12);
+  touch-action: pinch-zoom;
+}
+
+.caption {
+  margin: 0;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.close,
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-image);
+  border-radius: 50%;
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  font-size: 26px;
+}
+
+.close:hover,
+.step:hover {
+  border-color: var(--text-primary);
+}
+
+.close:focus-visible,
+.step:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+.step {
+  flex: none;
+}
+
+/* Phones: full screen, arrows pinned to the bottom corners. */
+@media (max-width: 720px) {
+  .stage {
+    padding: 64px 12px 84px;
+  }
+
+  .figure > img {
+    max-width: 100%;
+    max-height: calc(100dvh - 64px - 84px - 40px);
+  }
+
+  .step {
+    position: absolute;
+    bottom: 24px;
+  }
+
+  .prev {
+    left: 20px;
+  }
+
+  .next {
+    right: 20px;
+  }
+
+  .close {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    animation: none;
+  }
+}

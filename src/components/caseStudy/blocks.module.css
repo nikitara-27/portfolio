@@ -351,6 +351,26 @@
   display: block;
 }
 
+/* Images that open in a lightbox. */
+.zoom {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  cursor: zoom-in;
+}
+
+.zoom:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+/* .journeyImage / .baPhone already carry the rounded corners. */
+.zoom.baPhone:focus-visible {
+  outline-offset: 2px;
+}
+
 /* Arrow centred in the gap, level with the middle of the screen. */
 .journeyStep:not(:last-child) .journeyShot::after {
   content: '→';

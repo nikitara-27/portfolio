@@ -164,3 +164,8 @@ svg {
   display: block;
   max-width: 100%;
 }
+
+/* Page behind an open lightbox doesn't scroll. */
+html.lightbox-open {
+  overflow: hidden;
+}

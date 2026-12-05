@@ -247,22 +247,94 @@
   z-index: 3;
 }
 
-@media (max-width: 720px) {
-  /* The results screen is only ~20px taller than the phone, so a little
-     scroll is allowed (it hands straight back to the page at either end)
-     so the Compare button isn't stuck under the tab bar. */
-  .flowLayer .phoneScroll {
-    overflow-y: auto;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .hotspot[data-pulse],
+  .ripple,
   .flowEnter,
   .flowUnder,
   .flowExitBack,
   .flowRevealBack {
     animation: none;
+  }
+}
+
+/* Inline demo: plays by itself; the whole phone is one button that opens
+   the explorable version in the lightbox. */
+.flowWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.flowDemo {
+  pointer-events: none;
+}
+
+.flowDemo .phoneScroll {
+  overflow: hidden; /* the demo scrolls itself; no wheel or touch capture */
+}
+
+.flowOpen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flowOpen:focus-visible {
+  outline: 2px solid var(--accent-purple);
+  outline-offset: -3px;
+  border-radius: 15px;
+}
+
+/* A soft tap: a ring that swells and fades over the target. */
+.ripple {
+  position: absolute;
+  pointer-events: none;
+  animation: tapRipple 650ms ease-out both;
+}
+
+@keyframes tapRipple {
+  0% {
+    background: rgb(124 92 214 / 0);
+    box-shadow: 0 0 0 0 rgb(124 92 214 / 0);
+  }
+  30% {
+    background: rgb(124 92 214 / 0.16);
+    box-shadow: 0 0 0 2px rgb(124 92 214 / 0.5);
+  }
+  100% {
+    background: rgb(124 92 214 / 0);
+    box-shadow: 0 0 0 10px rgb(124 92 214 / 0);
+  }
+}
+
+/* The phone, larger, in the lightbox. */
+.flowLarge {
+  position: relative;
+  height: min(calc(90dvh - 48px), 900px);
+  max-width: 100%;
+  aspect-ratio: 220 / 476;
+  overflow: hidden;
+  border: 1px solid #dbdbd9;
+  border-radius: 28px;
+  background: var(--bg-paper);
+  box-shadow: 0 12px 40px rgb(20 20 20 / 0.12);
+}
+
+@media (max-width: 720px) {
+  .flowLarge {
+    height: calc(100dvh - 64px - 84px - 40px);
+  }
+
+  /* Full screen, so scrolling inside never fights the page. */
+  .flowLarge .phoneScroll {
+    overflow-y: auto;
   }
 }
 

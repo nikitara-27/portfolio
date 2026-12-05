@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Lightbox from '../Lightbox'
 import Tag from '../Tag'
 import styles from './blocks.module.css'
 
@@ -259,23 +260,79 @@ export function PullQuote({ question, children, cite, size = 'lg' }) {
   )
 }
 
+// An image that opens larger in a lightbox when clicked (zoom-in cursor).
+// The button's name is the image's alt text plus "open larger".
+function ZoomButton({ onOpen, className, children }) {
+  return (
+    <button type="button" className={`${styles.zoom} ${className ?? ''}`} onClick={onOpen} aria-haspopup="dialog">
+      {children}
+      <span className="visually-hidden"> (open larger)</span>
+    </button>
+  )
+}
+
 // A row of phone screens joined by arrows, each with a short label. All
 // screens are the same height so the labels line up. On phones the row
-// scrolls sideways.
+// scrolls sideways. Each screen opens in a lightbox with previous/next
+// arrows (and ← →) to step through them.
 export function Journey({ steps, caption }) {
+  const [open, setOpen] = useState(null)
+  const step = open === null ? null : steps[open]
   return (
     <figure className={styles.journeyFigure}>
       <ol className={styles.journey}>
-        {steps.map(({ image, alt, label }) => (
+        {steps.map(({ image, alt, label }, i) => (
           <li key={label} className={styles.journeyStep}>
-            <span className={styles.journeyShot}>
+            <ZoomButton className={styles.journeyShot} onOpen={() => setOpen(i)}>
               <img src={image} alt={alt} className={styles.journeyImage} loading="lazy" />
-            </span>
+            </ZoomButton>
             <span className={`${styles.journeyLabel} t-body-sm`}>{label}</span>
           </li>
         ))}
       </ol>
       {caption && <figcaption className={`${styles.caption} t-body-sm`}>{caption}</figcaption>}
+      <Lightbox
+        open={step !== null}
+        onClose={() => setOpen(null)}
+        label="Research journey screens"
+        caption={step && `${open + 1} of ${steps.length} · ${step.label}`}
+        onPrev={open > 0 ? () => setOpen(open - 1) : undefined}
+        onNext={open !== null && open < steps.length - 1 ? () => setOpen(open + 1) : undefined}
+      >
+        {step && <img src={step.image} alt={step.alt} />}
+      </Lightbox>
+    </figure>
+  )
+}
+
+// One side of a before → after pair. A plain image opens in a lightbox;
+// `content` (an interactive phone) is shown as is.
+function BeforeAfterSide({ image, alt, label, position, content, note }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <figure className={styles.baItem}>
+      {content ? (
+        <span className={styles.baPhone}>{content}</span>
+      ) : (
+        <ZoomButton className={styles.baPhone} onOpen={() => setOpen(true)}>
+          <img src={image} alt={alt} className={styles.baImage} style={position ? { objectPosition: position } : undefined} loading="lazy" />
+        </ZoomButton>
+      )}
+      <figcaption className={`${styles.baLabel} t-body-sm`}>
+        {label}
+        {note && <span className={`${styles.baNote} t-body-xs`}>{note}</span>}
+      </figcaption>
+      {!content && (
+        <Lightbox open={open} onClose={() => setOpen(false)} label={label} caption={label}>
+          {/* Same crop as on the page when the screenshot is taller than a
+              phone screen (it may carry notes above and below). */}
+          <img
+            src={image}
+            alt={alt}
+            style={position ? { aspectRatio: '220 / 476', objectFit: 'cover', objectPosition: position } : undefined}
+          />
+        </Lightbox>
+      )}
     </figure>
   )
 }
@@ -284,28 +341,15 @@ export function Journey({ steps, caption }) {
 // Each side: { image, alt, label, position?, content?, note? } (position =
 // object-position, for screenshots taller than the phone frame; content
 // replaces the image with any element that fills the frame; note is a small
-// hint under the label).
+// hint under the label). Plain images open larger when clicked.
 export function BeforeAfter({ before, after }) {
-  const side = ({ image, alt, label, position, content, note }) => (
-    <figure className={styles.baItem}>
-      <span className={styles.baPhone}>
-        {content ?? (
-          <img src={image} alt={alt} className={styles.baImage} style={position ? { objectPosition: position } : undefined} loading="lazy" />
-        )}
-      </span>
-      <figcaption className={`${styles.baLabel} t-body-sm`}>
-        {label}
-        {note && <span className={`${styles.baNote} t-body-xs`}>{note}</span>}
-      </figcaption>
-    </figure>
-  )
   return (
     <div className={styles.beforeAfter}>
-      {side(before)}
+      <BeforeAfterSide {...before} />
       <span className={`${styles.baArrow} t-h3`} aria-hidden="true">
         →
       </span>
-      {side(after)}
+      <BeforeAfterSide {...after} />
     </div>
   )
 }
