@@ -11,6 +11,8 @@ import styles from './CaseStudyPage.module.css'
 // ~900px column of numbered sections, a Next project link and the footer.
 //
 // sections: [{ id, title, content }] — numbered 01, 02, … automatically.
+//   content can also be a function ({ heading }) => node, for a section that
+//   places its own numbered heading (e.g. inside a sticky stage).
 // meta: [{ label, value, href? }]
 // hero: { src, alt } (omit for the #F2F2F0 placeholder), or heroContent: any
 //   element that fills the hero frame (e.g. <CenseHero fill />).
@@ -127,15 +129,26 @@ function CaseStudyPage({
           </nav>
 
           <div className={styles.column}>
-            {sections.map(({ id, title: sectionTitle, content }, i) => (
-              <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+            {sections.map(({ id, title: sectionTitle, content }, i) => {
+              const heading = (
                 <h2 id={`${id}-title`} className={styles.sectionHeading}>
                   <span className={`${styles.sectionNumber} t-card`}>{String(i + 1).padStart(2, '0')}</span>
                   <span className="t-h2">{sectionTitle}</span>
                 </h2>
-                {content}
-              </section>
-            ))}
+              )
+              return (
+                <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+                  {typeof content === 'function' ? (
+                    content({ heading })
+                  ) : (
+                    <>
+                      {heading}
+                      {content}
+                    </>
+                  )}
+                </section>
+              )
+            })}
           </div>
         </div>
 

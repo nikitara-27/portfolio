@@ -2,13 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import styles from './cense.module.css'
 
-// 04 Design system, "Why a galaxy? / Why Penny?" (Cense case study).
-// 768px and up: a tall scroll track (200vh) with a sticky stage holding both
-// states in one grid cell. At 40% of the pinned scroll it cross-fades from
-// the galaxy to Penny (heading, image and text together, opacity only), and
-// back on the way up; Penny then holds for the rest of the track. Reduced
-// motion keeps the sticky but swaps instantly.
-// Under 768px: no sticky; both states one after the other.
+// The opening of 04 Design system (Cense case study): the section heading,
+// the intro, then "Why a galaxy? / Why Penny?".
+// 768px and up: a tall scroll track (200vh) with one sticky stage holding
+// all of it, stuck with the section heading just under the nav, so it looks
+// like the section's natural opening. At 40% of the pinned scroll only the
+// galaxy block cross-fades to Penny (its heading, image and text together,
+// opacity only; both states share one grid cell); the section heading and
+// intro never move or fade. Back on the way up; Penny holds for the rest of
+// the track. Reduced motion keeps the sticky but swaps instantly.
+// Under 768px: no sticky; heading, intro, then both states one after the
+// other.
 
 const STACKED = '(max-width: 767px)'
 const SWITCH_AT = 0.4
@@ -76,7 +80,7 @@ function BrandState({ title, image, text, credit, layered, active }) {
   )
 }
 
-function PinnedBrand() {
+function PinnedBrand({ heading, intro }) {
   const wrapRef = useRef(null)
   const stageRef = useRef(null)
   const [second, setSecond] = useState(false)
@@ -114,27 +118,35 @@ function PinnedBrand() {
     // The track is 200vh; the stage sticks under the nav while it scrolls by.
     <div ref={wrapRef} className={styles.brandScroll}>
       <div ref={stageRef} className={styles.brandStage}>
-        {STATES.map((state, i) => (
-          <BrandState key={state.title} {...state} layered active={(i === 1) === second} />
-        ))}
+        {heading}
+        {intro}
+        <div className={styles.brandStates}>
+          {STATES.map((state, i) => (
+            <BrandState key={state.title} {...state} layered active={(i === 1) === second} />
+          ))}
+        </div>
       </div>
     </div>
   )
 }
 
-function BrandMoments() {
+function BrandMoments({ heading, intro }) {
   const stacked = useMediaQuery(STACKED)
 
   if (stacked) {
     return (
-      <div className={styles.brandStack}>
-        {STATES.map((state) => (
-          <BrandState key={state.title} {...state} />
-        ))}
-      </div>
+      <>
+        {heading}
+        {intro}
+        <div className={styles.brandStack}>
+          {STATES.map((state) => (
+            <BrandState key={state.title} {...state} />
+          ))}
+        </div>
+      </>
     )
   }
-  return <PinnedBrand />
+  return <PinnedBrand heading={heading} intro={intro} />
 }
 
 export default BrandMoments

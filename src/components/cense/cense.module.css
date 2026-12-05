@@ -319,7 +319,16 @@
 .brandStage {
   position: sticky;
   top: calc(var(--nav-height) + 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px; /* same rhythm as a section */
+}
+
+/* Both galaxy / Penny states in one grid cell. */
+.brandStates {
   display: grid;
+  width: 100%;
 }
 
 .brandState {
@@ -358,6 +367,9 @@
 
 .brandMedia {
   position: relative;
+  /* Never taller than 45vh (keeps the whole stage on screen at 1280×720);
+     the width follows so nothing is cropped. */
+  max-width: calc(45vh * 460 / 320);
   aspect-ratio: 460 / 320;
   overflow: hidden;
   border-radius: var(--radius);

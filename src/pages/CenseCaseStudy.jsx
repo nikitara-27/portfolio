@@ -231,14 +231,17 @@ const SECTIONS = [
   {
     id: 'design-system',
     title: 'Design system',
-    content: (
-      <>
-        <Paragraph>
-          Katie and I built Cense’s design system in our team’s shared Figma file, so every screen, from the quiz to
-          Ask Penny, pulls from the same colors, type and components.
-        </Paragraph>
-        <BrandMoments />
-      </>
+    // The heading, intro and galaxy / Penny block stick together.
+    content: ({ heading }) => (
+      <BrandMoments
+        heading={heading}
+        intro={
+          <Paragraph>
+            Katie and I built Cense’s design system in our team’s shared Figma file, so every screen, from the quiz
+            to Ask Penny, pulls from the same colors, type and components.
+          </Paragraph>
+        }
+      />
     ),
   },
 ]
