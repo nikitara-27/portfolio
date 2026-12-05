@@ -5,7 +5,7 @@ import styles from './Lightbox.module.css'
 // Modal lightbox on a native <dialog> (showModal): the page behind is inert,
 // so focus stays inside; Esc, the X button or a click outside the content
 // closes it, and focus goes back to whatever opened it. Optional prev/next
-// buttons also answer to the ← → keys. Full screen on phones (the browser's
+// buttons also answer to the ← → keys and, on touch, a sideways swipe. Full screen on phones (the browser's
 // own pinch-zoom still works). With reduced motion it just appears.
 //
 // open: show it. onClose: called for every way of closing.
@@ -62,6 +62,23 @@ function Lightbox({ open, onClose, label, caption, onPrev, onNext, children }) {
     }
   }
 
+  // Touch: a sideways swipe steps to the previous / next screen (one finger,
+  // clearly more sideways than up or down; pinch-zoom is left alone).
+  const touch = useRef(null)
+  const onTouchStart = (e) => {
+    touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+  }
+  const onTouchEnd = (e) => {
+    const start = touch.current
+    touch.current = null
+    if (!start || e.changedTouches.length !== 1) return
+    const dx = e.changedTouches[0].clientX - start.x
+    const dy = e.changedTouches[0].clientY - start.y
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    if (dx < 0) onNext?.()
+    else onPrev?.()
+  }
+
   // Clicks on the empty area around the content close it.
   const onClick = (e) => {
     if (e.target === e.currentTarget || e.target.dataset.lightboxBackdrop !== undefined) onClose()
@@ -81,7 +98,7 @@ function Lightbox({ open, onClose, label, caption, onPrev, onNext, children }) {
       onClick={onClick}
     >
       {open && (
-        <div className={styles.stage} data-lightbox-backdrop>
+        <div className={styles.stage} data-lightbox-backdrop onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           <button type="button" className={styles.close} onClick={onClose} aria-label="Close" autoFocus>
             <span aria-hidden="true">×</span>
           </button>

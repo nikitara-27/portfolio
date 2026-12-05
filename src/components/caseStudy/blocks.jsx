@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Lightbox from '../Lightbox'
 import Tag from '../Tag'
+import { REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
 import styles from './blocks.module.css'
 
 // Content blocks for case study sections (Figma 530:297). Image and video
@@ -271,25 +272,28 @@ function ZoomButton({ onOpen, className, children }) {
   )
 }
 
-// A row of phone screens joined by arrows, each with a short label. All
-// screens are the same height so the labels line up. On phones the row
-// scrolls sideways. Each screen opens in a lightbox with previous/next
-// arrows (and ← →) to step through them.
+// A row of phone screens joined by arrows, each with a short label. Every
+// screen opens in a lightbox with previous / next (buttons, ← →, swipe).
+// - 768px and up: a sticky horizontal scroll. The screens are 520px tall and
+//   the strip is wider than the column. It pins at the middle of the screen
+//   and slides left 1px for every 1px of vertical scroll, from the first
+//   screen on the column's left edge to the last on the page's right margin,
+//   then lets go. The label of the screen nearest the middle turns accent.
+// - Under 768px: a native swipe row (snaps one screen at a time, the next one
+//   peeking in) with a "Swipe →" hint that goes after the first swipe.
+// - Reduced motion (any width): a native scrollable row with arrow buttons.
+const NARROW = '(max-width: 767px)'
+
 export function Journey({ steps, caption }) {
   const [open, setOpen] = useState(null)
+  const reduced = useMediaQuery(REDUCED_MOTION)
+  const narrow = useMediaQuery(NARROW)
   const step = open === null ? null : steps[open]
+  const Strip = !reduced && !narrow ? JourneyScrub : JourneyRow
+
   return (
     <figure className={styles.journeyFigure}>
-      <ol className={styles.journey}>
-        {steps.map(({ image, alt, label }, i) => (
-          <li key={label} className={styles.journeyStep}>
-            <ZoomButton className={styles.journeyShot} onOpen={() => setOpen(i)}>
-              <img src={image} alt={alt} className={styles.journeyImage} loading="lazy" />
-            </ZoomButton>
-            <span className={`${styles.journeyLabel} t-body-sm`}>{label}</span>
-          </li>
-        ))}
-      </ol>
+      <Strip steps={steps} onOpen={setOpen} withButtons={reduced} />
       {caption && <figcaption className={`${styles.caption} t-body-sm`}>{caption}</figcaption>}
       <Lightbox
         open={step !== null}
@@ -302,6 +306,147 @@ export function Journey({ steps, caption }) {
         {step && <img src={step.image} alt={step.alt} />}
       </Lightbox>
     </figure>
+  )
+}
+
+function JourneyList({ steps, onOpen, listRef, className, current, eager, onScroll }) {
+  return (
+    <ol ref={listRef} className={`${styles.journey} ${className}`} onScroll={onScroll}>
+      {steps.map(({ image, alt, label }, i) => (
+        <li key={label} className={styles.journeyStep} data-current={i === current || undefined}>
+          <ZoomButton className={styles.journeyShot} onOpen={() => onOpen(i)}>
+            <img src={image} alt={alt} className={styles.journeyImage} loading={eager ? 'eager' : 'lazy'} />
+          </ZoomButton>
+          <span className={`${styles.journeyLabel} t-body-sm`}>{label}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// Desktop: the sticky, scroll-scrubbed strip.
+// Track height = stage height + travel, where travel = strip width − column
+// width. The stage stays pinned for exactly `travel` px of scrolling, so the
+// strip moves 1px sideways per 1px down.
+function JourneyScrub({ steps, onOpen }) {
+  const trackRef = useRef(null)
+  const stageRef = useRef(null)
+  const listRef = useRef(null)
+  const [current, setCurrent] = useState(0)
+
+  useEffect(() => {
+    const track = trackRef.current
+    const stage = stageRef.current
+    const list = listRef.current
+    let travel = 0
+    let frame = 0
+
+    // Scrubbed: the strip's position follows the scroll exactly (no easing).
+    const update = () => {
+      frame = 0
+      const rect = track.getBoundingClientRect()
+      const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
+      const p = travel > 0 ? Math.min(1, Math.max(0, (stickyTop - rect.top) / travel)) : 0
+      list.style.transform = `translate3d(${-p * travel}px, 0, 0)`
+      // The screen nearest the middle of the column.
+      const middle = rect.left + rect.width / 2
+      let best = 0
+      let bestDist = Infinity
+      list.querySelectorAll('img').forEach((img, i) => {
+        const b = img.getBoundingClientRect()
+        const d = Math.abs(b.left + b.width / 2 - middle)
+        if (d < bestDist) {
+          bestDist = d
+          best = i
+        }
+      })
+      setCurrent(best)
+    }
+
+    const measure = () => {
+      const rect = track.getBoundingClientRect()
+      // The stage reaches out to the window's right edge (screens slide in
+      // from there); the column's left edge clips them on the left.
+      const bleed = Math.max(0, document.documentElement.clientWidth - rect.right)
+      stage.style.setProperty('--bleed', `${bleed}px`)
+      travel = Math.max(0, list.offsetWidth - rect.width)
+      stage.style.setProperty('--stage-h', `${stage.offsetHeight}px`)
+      track.style.height = `${stage.offsetHeight + travel}px`
+      update()
+    }
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(track)
+    ro.observe(list)
+    const imgs = [...list.querySelectorAll('img')]
+    imgs.forEach((img) => img.addEventListener('load', measure))
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+      imgs.forEach((img) => img.removeEventListener('load', measure))
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', measure)
+      list.style.transform = ''
+      track.style.height = ''
+    }
+  }, [])
+
+  return (
+    <div ref={trackRef} className={styles.journeyTrack}>
+      <div ref={stageRef} className={styles.journeyStage}>
+        <JourneyList steps={steps} onOpen={onOpen} listRef={listRef} className={styles.journeyScrub} current={current} eager />
+      </div>
+    </div>
+  )
+}
+
+// Phones and reduced motion: a native sideways-scrolling row.
+function JourneyRow({ steps, onOpen, withButtons }) {
+  const listRef = useRef(null)
+  const [swiped, setSwiped] = useState(false)
+  const [ends, setEnds] = useState({ start: true, end: false })
+
+  const onScroll = () => {
+    const el = listRef.current
+    if (!el) return
+    if (el.scrollLeft > 8) setSwiped(true)
+    setEnds({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
+  }
+
+  // One screen (plus the gap) per press.
+  const stepBy = (dir) => {
+    const el = listRef.current
+    const item = el?.querySelector('li')
+    if (!el || !item) return
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0
+    el.scrollBy({ left: dir * (item.offsetWidth + gap), behavior: 'auto' })
+  }
+
+  return (
+    <div className={styles.journeyRowWrap}>
+      <JourneyList steps={steps} onOpen={onOpen} listRef={listRef} className={styles.journeyRow} onScroll={onScroll} />
+      {withButtons ? (
+        <div className={styles.journeyButtons}>
+          <button type="button" className={styles.journeyButton} onClick={() => stepBy(-1)} disabled={ends.start} aria-label="Previous screens">
+            <span aria-hidden="true">←</span>
+          </button>
+          <button type="button" className={styles.journeyButton} onClick={() => stepBy(1)} disabled={ends.end} aria-label="Next screens">
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      ) : (
+        <p className={`${styles.journeyHint} t-body-sm`} data-hidden={swiped || undefined} aria-hidden="true">
+          Swipe →
+        </p>
+      )}
+    </div>
   )
 }
 

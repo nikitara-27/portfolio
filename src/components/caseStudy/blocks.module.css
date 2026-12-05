@@ -331,9 +331,9 @@
 }
 
 .journey {
-  --journey-gap: 28px;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  --journey-gap: 72px;
+  --journey-shot: calc(520px * 780 / 1688); /* 520px tall screens */
+  display: flex;
   gap: var(--journey-gap);
   margin: 0;
   padding: 0;
@@ -342,8 +342,103 @@
 
 .journeyStep {
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: 10px;
+  width: var(--journey-shot);
+}
+
+/* Desktop: the tall track, the stage pinned at the middle of the screen
+   (never under the nav), and the strip it slides. */
+.journeyTrack {
+  position: relative;
+  width: 100%;
+}
+
+.journeyStage {
+  position: sticky;
+  top: max(calc(var(--nav-height) + 16px), calc(50vh - var(--stage-h, 560px) / 2));
+  margin-right: calc(-1 * var(--bleed, 0px));
+  padding-block: 4px; /* room for focus outlines */
+  overflow-x: clip; /* hides the strip past the column's left edge */
+}
+
+.journeyScrub {
+  width: max-content;
+  will-change: transform;
+}
+
+/* Progress cue: the screen nearest the middle. */
+.journeyScrub .journeyLabel {
+  color: var(--text-secondary);
+}
+
+.journeyScrub [data-current] .journeyLabel {
+  color: var(--case-accent, var(--accent-purple));
+}
+
+/* Phones and reduced motion: a native sideways-scrolling row. */
+.journeyRowWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.journeyRow {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.journeyRow::-webkit-scrollbar {
+  display: none;
+}
+
+.journeyRow .journeyStep {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.journeyHint {
+  margin: 0;
+  color: var(--text-secondary);
+  transition: opacity 300ms ease;
+}
+
+.journeyHint[data-hidden] {
+  opacity: 0;
+}
+
+.journeyButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.journeyButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #e0e0de;
+  border-radius: 50%;
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--type-body-size);
+  cursor: pointer;
+}
+
+.journeyButton:disabled {
+  color: #b8b8b5;
+  cursor: default;
+}
+
+.journeyButton:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 .journeyShot {
@@ -397,6 +492,14 @@
 .journeyLabel {
   color: var(--text-primary);
   font-weight: var(--weight-semibold);
+}
+
+/* Under 768px the screens keep their small size (the next one peeks in). */
+@media (max-width: 767px) {
+  .journey {
+    --journey-gap: 24px;
+    --journey-shot: 140px;
+  }
 }
 
 /* ---- Before → after ------------------------------------------------------- */
@@ -470,26 +573,11 @@
     gap: 16px;
   }
 
-  /* Journey: a sideways-scrolling row, bleeding to the screen edges. */
-  .journey {
-    --journey-gap: 24px;
-    display: flex;
+  /* Journey row bleeds to the screen edges. */
+  .journeyRow {
     margin-inline: calc(-1 * var(--page-margin));
     padding-inline: var(--page-margin);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--page-margin);
-    scrollbar-width: none;
-  }
-
-  .journey::-webkit-scrollbar {
-    display: none;
-  }
-
-  .journeyStep {
-    flex: none;
-    width: 140px;
-    scroll-snap-align: start;
   }
 
   .beforeAfter {
