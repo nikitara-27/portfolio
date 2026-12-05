@@ -132,6 +132,140 @@
   }
 }
 
+/* ---- Decision 2 "after" phone: results → compare / card page ------------ */
+.flowLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-paper);
+}
+
+.flowShot {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Invisible tap targets over parts of the screenshot. */
+.hotspot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hotspot:focus-visible {
+  outline: 2px solid var(--accent-purple);
+  outline-offset: 2px;
+}
+
+/* One gentle pulse when the phone first comes into view. */
+.hotspot[data-pulse] {
+  animation: hotspotPulse 1600ms ease-in-out 300ms 1 both;
+}
+
+@keyframes hotspotPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(124 92 214 / 0);
+  }
+  40% {
+    box-shadow: 0 0 0 3px rgb(124 92 214 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgb(124 92 214 / 0);
+  }
+}
+
+/* iPhone-style push: forward slides the new screen in from the right over
+   the old one (which drifts left); back slides the top screen out to the
+   right, revealing the previous one. */
+.flowEnter {
+  z-index: 2;
+  animation: flowIn 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -8px 0 16px rgb(0 0 0 / 0.08);
+}
+
+.flowUnder {
+  z-index: 1;
+  animation: flowDriftLeft 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.flowExitBack {
+  z-index: 2;
+  animation: flowOut 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -8px 0 16px rgb(0 0 0 / 0.08);
+}
+
+.flowRevealBack {
+  z-index: 1;
+  animation: flowDriftBack 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes flowIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes flowOut {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes flowDriftLeft {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes flowDriftBack {
+  from {
+    transform: translateX(-25%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The pinned tab bar sits above the sliding screens. */
+.phone > .tabBar {
+  z-index: 3;
+}
+
+@media (max-width: 720px) {
+  /* The results screen is only ~20px taller than the phone, so a little
+     scroll is allowed (it hands straight back to the page at either end)
+     so the Compare button isn't stuck under the tab bar. */
+  .flowLayer .phoneScroll {
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot[data-pulse],
+  .flowEnter,
+  .flowUnder,
+  .flowExitBack,
+  .flowRevealBack {
+    animation: none;
+  }
+}
+
 /* ---- Why a galaxy? / Why Penny? ---------------------------------------- */
 .brandStack {
   display: flex;

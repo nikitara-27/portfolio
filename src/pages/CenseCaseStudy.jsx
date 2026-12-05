@@ -10,6 +10,7 @@ import {
   Reflection,
 } from '../components/caseStudy/blocks'
 import BrandMoments from '../components/cense/BrandMoments'
+import FlowPhone, { FlowPhoneNote } from '../components/cense/FlowPhone'
 import TabbedPhone, { TabbedPhoneNote } from '../components/cense/TabbedPhone'
 import luceMockup from '../assets/images/luce-mockup.jpg'
 import styles from './CenseCaseStudy.module.css'
@@ -212,9 +213,10 @@ const SECTIONS = [
               label: 'Before · my original results screen',
             },
             after: {
-              image: RESULTS_NEW,
-              alt: 'New results: a top match and two other options, each with a fit label, yearly value and reason',
+              // Clickable: Compare side by side and the top match card.
+              content: <FlowPhone />,
               label: 'After · three options, each explained',
+              note: <FlowPhoneNote />,
             },
           }}
           weighed="more options means more to read, so we kept the details on the card page and added a compare view."
