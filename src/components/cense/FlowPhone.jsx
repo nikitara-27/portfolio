@@ -59,12 +59,15 @@ const DEMO = {
     back: { screen: 'compare', center: [10.26, 14.1], press: { box: [4.76, 8.6, 11, 11], round: '50%', bg: '#fff' } },
     card: { screen: 'results', center: [49.95, 79.5], press: { box: [6.15, 59.23, 87.6, 40.5], round: 3, bg: '#fff' } },
   },
+  // scroll: 'end' on every screen: any taller than the phone scrolls down
+  // and holds (today only Results; Compare and the card page fit exactly).
   steps: [
-    // Scroll first: brings Compare out from under the tab bar.
-    { screen: 'results', dwell: 2200, scroll: 'end', tap: 'compare' },
-    { screen: 'compare', enter: 'push', dwell: 2400, tap: 'back' },
-    { screen: 'results', enter: 'back', dwell: 2200, tap: 'card' },
-    { screen: 'card', enter: 'push', dwell: 3000 },
+    // Top, then scroll (brings Compare out from under the tab bar) and hold.
+    { screen: 'results', dwell: 1500, scroll: 'end', tap: 'compare' },
+    { screen: 'compare', enter: 'push', dwell: 2400, scroll: 'end', tap: 'back' },
+    // Back keeps Results where it was, already at the bottom.
+    { screen: 'results', enter: 'back', dwell: 2200, scroll: 'end', tap: 'card' },
+    { screen: 'card', enter: 'push', dwell: 3000, scroll: 'end' },
   ],
   // Starts 1.2s after Decision 1's, so the two never move in step.
   startDelay: 1800,

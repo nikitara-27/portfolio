@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 
 // The motion system for the Cense case study's autoplaying phones
 // (Decision 1 and Decision 2). One timeline engine: it walks a demo's steps
-// (show a screen, dwell, maybe scroll, tap the next target), moving only
+// (show a screen, dwell, scroll down and hold if it's taller than the
+// phone, tap the next target), moving only
 // transform and opacity with the Web Animations API, so it can pause and
 // resume exactly where it was and stop cleanly at any point.
 //
@@ -17,10 +18,11 @@ export const TIMING = {
   swap: 250,
   // The pinned tab bar cross-fades when the screen changes.
   tabBar: 200,
-  // Scrolling inside the phone, then a beat before the tap.
-  scroll: 800,
-  scrollEase: 'cubic-bezier(0.65, 0, 0.35, 1)',
-  scrollSettle: 300,
+  // Scrolling inside the phone: down to the bottom of a screen taller than
+  // the phone, then hold so the rest can be read.
+  scroll: 1200,
+  scrollEase: 'cubic-bezier(0.65, 0, 0.35, 1)', // ease-in-out
+  scrollHold: 1500,
   // The tap indicator: fade in, glide to the target, pause, press.
   dotIn: 200,
   glide: 600,
@@ -28,7 +30,9 @@ export const TIMING = {
   aim: 250,
   press: 300,
   dotOut: 150,
-  // End of the loop: fade back to the first screen, then wait.
+  // End of the loop: scroll back to the top while the first screen fades
+  // back in (the fade ends with the scroll), then wait.
+  scrollBack: 800,
   restart: 500,
   loopWait: 1000,
 }
@@ -201,6 +205,9 @@ async function play(root, demo, run) {
         ? [
             run.animate(inEl, [{ opacity: 0 }, { opacity: 1 }], { duration: T.swap, easing: 'ease' }),
             run.animate(outEl, [{ opacity: 1 }, { opacity: 0 }], { duration: T.swap, easing: 'ease' }),
+            // A tab switch keeps the scroll position, like the app. If the new
+            // tab is shorter, both glide up to its bottom together.
+            ...carryScroll(from, to),
           ]
         : [
             run.animate(
@@ -223,17 +230,38 @@ async function play(root, demo, run) {
     return Promise.all([...moves, swapBars(from, to)])
   }
 
-  // One eased scroll of the current screen; 'end' = to the bottom.
-  const scroll = async (to) => {
-    const el = p.content(current)
-    const max = Math.max(0, el.offsetHeight - root.clientHeight)
-    const target = to === 'end' ? max : Math.min(max, (to * root.clientWidth) / 100)
-    const from = scrolled.get(current) ?? 0
-    scrolled.set(current, target)
-    await run.animate(el, [{ transform: `translateY(${-from}px)` }, { transform: `translateY(${-target}px)` }], {
-      duration: T.scroll,
-      easing: T.scrollEase,
-    })
+  // How far a screen can scroll: its real content height (measured now,
+  // after the images have decoded) minus the phone's height. The pinned tab
+  // bar covers the bar baked into the bottom of each screenshot.
+  const maxScroll = (id) => Math.max(0, p.content(id).offsetHeight - root.clientHeight)
+
+  // One eased scroll of a screen's content (it moves behind the pinned tab
+  // bar). Returns false if there was nothing to scroll.
+  const scrollTo = (id, target, duration) => {
+    const from = scrolled.get(id) ?? 0
+    if (Math.abs(target - from) < 2) return Promise.resolve(false)
+    scrolled.set(id, target)
+    return run
+      .animate(p.content(id), [{ transform: `translateY(${-from}px)` }, { transform: `translateY(${-target}px)` }], {
+        duration,
+        easing: T.scrollEase,
+      })
+      .then(() => true)
+  }
+
+  // 'end' = the bottom of the screen; a number = that many cqw down.
+  const scroll = (to) => {
+    const max = maxScroll(current)
+    return scrollTo(current, to === 'end' ? max : Math.min(max, (to * root.clientWidth) / 100), T.scroll)
+  }
+
+  function carryScroll(from, to) {
+    const at = scrolled.get(from) ?? 0
+    const y = Math.min(at, maxScroll(to))
+    // The new tab starts where the old one is.
+    p.content(to).style.transform = `translateY(${-at}px)`
+    scrolled.set(to, at)
+    return [scrollTo(from, y, T.swap), scrollTo(to, y, T.swap)]
   }
 
   // The finger: fade in, glide, aim, press (dot shrinks, ripple, the
@@ -274,10 +302,14 @@ async function play(root, demo, run) {
 
   const hideDot = () => run.animate(p.dotInner, [{ opacity: 1 }, { opacity: 0 }], { duration: T.dotOut, easing: 'ease-in' })
 
-  // Loop end: the first screen fades in over whatever is showing, everything
-  // underneath resets, then the overlay goes.
+  // Loop end: the screen scrolls back to the top while the first screen
+  // fades in over it; then everything underneath resets and the overlay goes.
   const restart = async () => {
+    const back = scrollTo(current, 0, T.scrollBack)
+    const lead = Math.max(0, T.scrollBack - T.restart)
+    await run.wait(lead)
     await Promise.all([
+      back,
       run.animate(p.restart, [{ opacity: 0 }, { opacity: 1 }], { duration: T.restart, easing: 'ease-in-out' }),
       swapBars(current, first),
     ])
@@ -288,10 +320,8 @@ async function play(root, demo, run) {
     for (const [i, step] of steps.entries()) {
       if (i > 0) await Promise.all([go(step.screen, step.enter ?? 'push'), hideDot()])
       await run.wait(step.dwell)
-      if (step.scroll != null) {
-        await scroll(step.scroll)
-        await run.wait(T.scrollSettle)
-      }
+      // Screens no taller than the phone skip the scroll and the hold.
+      if (step.scroll != null && (await scroll(step.scroll))) await run.wait(step.hold ?? T.scrollHold)
       if (step.tap) await tap(step.tap)
     }
     await restart()

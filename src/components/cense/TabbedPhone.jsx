@@ -55,9 +55,11 @@ const DEMO = {
     },
   },
   steps: [
-    { screen: 'next', dwell: 2400, tap: 'details' },
-    // A tab switch is a screenshot swap: quick cross-fade, not a push.
-    { screen: 'details', enter: 'swap', dwell: 2800 },
+    // Top of the screen, then scroll to the bottom and hold, then tap.
+    { screen: 'next', dwell: 1500, scroll: 'end', tap: 'details' },
+    // A tab switch is a screenshot swap: quick cross-fade, not a push. It
+    // keeps the scroll position, so Card details is already at its bottom.
+    { screen: 'details', enter: 'swap', dwell: 2800, scroll: 'end' },
   ],
   startDelay: 600,
 }
