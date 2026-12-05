@@ -29,7 +29,7 @@ const PROJECTS = [
     href: SHOW_CENSE_CASE_STUDY ? CENSE_PATH : undefined,
     comingSoon: !SHOW_CENSE_CASE_STUDY,
     cover: (
-      <CenseHero fill alt="Cense app on a phone: the first-month screen, two of three stars lit" />
+      <CenseHero fill alt="Cense app on a phone: the first-month screen, two of three stars lit, switching from Card details to Next steps" />
     ),
   },
   {
