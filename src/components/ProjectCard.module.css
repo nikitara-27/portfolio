@@ -3,7 +3,7 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   color: var(--text-primary);
   text-decoration: none;
 }
@@ -15,7 +15,7 @@
   justify-content: center;
   aspect-ratio: 728 / 480;
   /* Figma has a 6px spacer between two 14px gaps → 34px to the title row. */
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--bg-placeholder);

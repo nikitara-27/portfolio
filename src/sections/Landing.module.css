@@ -3,7 +3,7 @@
 
 /* ---- Work ---------------------------------------------------------------- */
 .work {
-  padding-bottom: 96px;
+  padding-bottom: 80px;
   scroll-margin-top: var(--nav-height);
 }
 
@@ -22,20 +22,20 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 72px var(--gutter);
+  gap: 56px var(--gutter);
 }
 
 /* ---- Where I've been ------------------------------------------------------ */
 .experience {
-  padding-bottom: 120px;
+  padding-bottom: 96px;
 }
 
 .experienceRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 24px 72px;
-  padding-top: 32px;
+  gap: 20px 56px;
+  padding-top: 24px;
   border-top: 1px solid var(--border-line);
 }
 
@@ -51,7 +51,7 @@
 .experienceList {
   display: grid;
   grid-template-columns: repeat(4, max-content);
-  gap: 24px 72px;
+  gap: 20px 56px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,7 +66,7 @@
 .experienceItem {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .experienceText {

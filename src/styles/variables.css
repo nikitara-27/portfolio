@@ -58,7 +58,7 @@
   --page-margin: clamp(20px, 6.944vw, 120px);
   --content-max: 1488px;
   --gutter: 32px;
-  --nav-height: 96px;
+  --nav-height: 80px;
 
   /* Families */
   --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -69,88 +69,91 @@
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* Type scale — desktop values (Figma "Desktop/…").
-     Each style: size / line-height / letter-spacing (Figma % → em). */
-  --type-display-size: 3.5rem; /* 56px */
-  --type-display-lh: 1.1;
+  /* Type scale — desktop values. Scaled down from the Figma "Desktop/…"
+     styles (Dec 2026) to a quieter, editorial size, benchmarked against
+     mandyychen.com. Hierarchy is unchanged; only the steps got smaller.
+     Each style: size / line-height / letter-spacing. */
+  --type-display-size: 2.25rem; /* 36px — case study headline, Resume title */
+  --type-display-lh: 1.15;
   --type-display-ls: -0.02em;
 
-  --type-h1-size: 2.75rem; /* 44px */
-  --type-h1-lh: 1.18;
+  --type-h1-size: 2rem; /* 32px — intro statement, About hero */
+  --type-h1-lh: 1.2;
   --type-h1-ls: -0.02em;
 
-  --type-h2-size: 2.125rem; /* 34px */
-  --type-h2-lh: 1.2;
+  --type-h2-size: 1.5rem; /* 24px — case study section titles */
+  --type-h2-lh: 1.25;
   --type-h2-ls: -0.01em;
 
-  --type-h3-size: 1.5rem; /* 24px */
+  --type-h3-size: 1.25rem; /* 20px */
   --type-h3-lh: 1.3;
   --type-h3-ls: -0.005em;
 
-  --type-h4-size: 1.25rem; /* 20px */
+  --type-h4-size: 1.125rem; /* 18px */
   --type-h4-lh: 1.35;
   --type-h4-ls: 0;
 
-  --type-body-lg-size: 1.5rem; /* 24px */
-  --type-body-lg-lh: 1.4;
-  --type-body-lg-ls: -0.005em;
+  --type-body-lg-size: 1.125rem; /* 18px — project card descriptions */
+  --type-body-lg-lh: 1.45;
+  --type-body-lg-ls: 0;
 
-  --type-body-size: 1.25rem; /* 20px */
-  --type-body-lh: 1.65;
+  --type-body-size: 1.0625rem; /* 17px — running text */
+  --type-body-lh: 1.6;
   --type-body-ls: 0;
 
-  --type-body-sm-size: 1rem; /* 16px */
-  --type-body-sm-lh: 1.55;
+  --type-body-sm-size: 0.9375rem; /* 15px — meta, captions */
+  --type-body-sm-lh: 1.5;
   --type-body-sm-ls: 0;
 
-  --type-body-xs-size: 0.875rem; /* 14px */
+  --type-body-xs-size: 0.8125rem; /* 13px */
   --type-body-xs-lh: 1.5;
   --type-body-xs-ls: 0;
 
-  --type-ui-size: 1.125rem; /* 18px */
+  --type-ui-size: 1rem; /* 16px — nav, buttons, footer links */
   --type-ui-lh: 1.3;
   --type-ui-ls: 0;
 
-  --type-label-size: 0.8125rem; /* 13px — uppercase section labels */
+  --type-label-size: 0.75rem; /* 12px — uppercase section labels */
   --type-label-lh: 1.4;
   --type-label-ls: 0.04em;
 
-  --type-card-size: 0.9375rem; /* 15px — project names on cards */
+  --type-card-size: 0.8125rem; /* 13px — project names on cards */
   --type-card-lh: 1.4;
   --type-card-ls: 0.02em;
 
-  --type-tag-size: 0.8125rem; /* 13px — tags */
+  --type-tag-size: 0.75rem; /* 12px — tags */
   --type-tag-lh: 1.3;
   --type-tag-ls: 0.02em;
+
+  /* Reading measure for running text: ~70 characters per line in
+     Instrument Sans (em, not ch: its "0" is wider than an average letter). */
+  --measure: 33em;
 }
 
-/* Mobile type scale (Figma "Mobile/…"). Only values that change are listed.
-   720px matches the codebase's existing mobile breakpoint. */
+/* Mobile type scale. Only values that change are listed. Body text stays
+   at 16px minimum. 720px matches the codebase's mobile breakpoint. */
 @media (max-width: 720px) {
   :root {
-    --type-display-size: 2.5rem; /* 40px */
-    --type-display-lh: 1.12;
+    --type-display-size: 1.75rem; /* 28px */
+    --type-display-lh: 1.18;
 
-    --type-h1-size: 2rem; /* 32px */
-    --type-h1-lh: 1.2;
+    --type-h1-size: 1.625rem; /* 26px */
+    --type-h1-lh: 1.22;
 
-    --type-h2-size: 1.625rem; /* 26px */
-    --type-h2-lh: 1.24;
+    --type-h2-size: 1.375rem; /* 22px */
+    --type-h2-lh: 1.27;
 
-    --type-h3-size: 1.25rem; /* 20px */
+    --type-h3-size: 1.125rem; /* 18px */
     --type-h3-lh: 1.32;
 
-    --type-h4-size: 1.125rem; /* 18px */
+    --type-h4-size: 1.0625rem; /* 17px */
 
-    --type-body-lg-size: 1.25rem; /* 20px */
-    --type-body-lg-lh: 1.45;
+    --type-body-lg-size: 1.0625rem; /* 17px */
 
-    --type-body-size: 1.0625rem; /* 17px */
-    --type-body-sm-size: 0.9375rem; /* 15px */
-    --type-body-xs-size: 0.8125rem; /* 13px */
-    --type-ui-size: 1rem; /* 16px */
-    --type-label-size: 0.75rem; /* 12px */
-    --type-card-size: 0.8125rem; /* 13px */
-    --type-tag-size: 0.75rem; /* 12px */
+    --type-body-size: 1rem; /* 16px */
+    --type-body-sm-size: 0.875rem; /* 14px */
+    --type-body-xs-size: 0.75rem; /* 12px */
+    --type-ui-size: 0.9375rem; /* 15px */
+    --type-card-size: 0.75rem; /* 12px */
   }
 }

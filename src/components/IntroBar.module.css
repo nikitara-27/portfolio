@@ -1,15 +1,16 @@
-/* Figma "Intro bar": 56px top and bottom, statement 980 wide, facts
+/* Figma "Intro bar" (scaled with the type): 48px top and bottom, statement
+   720 wide, facts
    aligned to the bottom-right. */
 .intro {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px;
-  padding-block: 56px;
+  padding-block: 48px;
 }
 
 .statement {
-  flex: 0 1 980px;
+  flex: 0 1 720px;
   margin: 0;
   color: var(--text-primary);
   /* Avoid a lone word on the last line where supported. */
@@ -52,7 +53,7 @@
 
   .statement {
     flex: none;
-    max-width: 980px;
+    max-width: 720px;
   }
 }
 

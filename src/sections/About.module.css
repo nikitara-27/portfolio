@@ -5,16 +5,16 @@
 .hero {
   display: flex;
   align-items: flex-start;
-  gap: 96px;
-  padding-top: 64px;
-  padding-bottom: 120px;
+  gap: 72px;
+  padding-top: 48px;
+  padding-bottom: 96px;
 }
 
 .heroText {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
   min-width: 0;
 }
 
@@ -33,7 +33,7 @@
 }
 
 .statement {
-  max-width: 820px;
+  max-width: 620px;
   margin: 0;
   color: var(--text-primary);
 }
@@ -42,7 +42,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px; /* between paragraphs */
-  max-width: 700px;
+  max-width: var(--measure);
   color: var(--text-secondary);
 }
 
@@ -68,8 +68,8 @@
 .journey {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  padding-bottom: 140px;
+  gap: 32px;
+  padding-bottom: 112px;
 }
 
 .journeyHeader {
@@ -305,7 +305,7 @@
     grid-area: statement;
     margin-top: 8px;
     /* Scaled down to sit comfortably in the narrow column. */
-    font-size: clamp(22px, 5.6vw, 24px);
+    font-size: clamp(20px, 5.2vw, 22px);
     line-height: 1.2;
     letter-spacing: -0.01em;
   }
