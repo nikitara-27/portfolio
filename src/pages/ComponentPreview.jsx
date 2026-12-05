@@ -100,7 +100,7 @@ function ComponentPreview() {
             href="/components"
             title="Project title"
             description="One-line summary of the problem and what you did."
-            tags={['Tag one', 'Tag two']}
+            meta="Discipline · Discipline · 2026"
           />
           </div>
           <div style={row}>

@@ -10,6 +10,7 @@
   --bg-placeholder: #f2f2f0; /* image slots before real images */
   --bg-highlight: #fff4c7; /* section number pills, toasts */
   --border-line: #e8e8e6; /* dividers, card + tag outlines */
+  --border-image: #d9d9d6; /* 1px outline around project card covers */
 
   /* Text — black on white; never grey on film or tissue */
   --text-primary: #141414; /* all headings + body; required on film/tissue */
@@ -50,7 +51,7 @@
 
   /* Radii (Figma radius/…) */
   --radius-pill: 999px;
-  --radius-lg: 28px; /* project card covers */
+  --radius: 6px; /* every image, card and box (not buttons or the footer film) */
   --radius-film: 24px; /* footer film bar */
 
   /* Layout — desktop frames are 1728 wide with 120px side margins (1488

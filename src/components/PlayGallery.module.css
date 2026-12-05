@@ -32,7 +32,7 @@
 .media {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--bg-placeholder);
 }
 
@@ -110,10 +110,6 @@ a.tileLink:focus-visible .open {
 
   .tile {
     margin-bottom: 40px;
-  }
-
-  .media {
-    border-radius: 20px;
   }
 }
 

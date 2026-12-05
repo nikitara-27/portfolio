@@ -26,7 +26,7 @@
 .callout {
   width: 100%;
   padding: 28px 32px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--bg-surface);
   color: var(--text-primary);
 }
@@ -56,7 +56,7 @@
   width: 100%;
   margin: 0;
   padding: 32px 40px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--bg-surface);
 }
 
@@ -100,7 +100,7 @@
 .phaseImage {
   width: 100%;
   height: 180px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   object-fit: cover;
 }
 
@@ -128,7 +128,7 @@
 .mediaDetail {
   display: block;
   width: 100%;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--bg-placeholder); /* shows while a video loads */
   object-fit: cover;
 }
@@ -218,7 +218,7 @@
 .mediaGridItem {
   display: block;
   width: 100%;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   object-fit: cover;
 }
 
@@ -265,7 +265,6 @@
 @media (max-width: 720px) {
   .hmw {
     padding: 28px 24px;
-    border-radius: 20px;
   }
 
   .phases,
@@ -286,22 +285,11 @@
 
   .callout {
     padding: 24px;
-    border-radius: 20px;
-  }
-
-  .mediaGridItem {
-    border-radius: 16px;
   }
 
   .phaseImage {
     height: auto;
     aspect-ratio: 284 / 200;
-    border-radius: 20px;
-  }
-
-  .mediaLarge,
-  .mediaDetail {
-    border-radius: 20px;
   }
 
   .reflectionRow {

@@ -1,5 +1,6 @@
 import Footer from '../components/Footer'
 import IntroBar from '../components/IntroBar'
+import CenseHero from '../components/CenseHero'
 import ProjectCard from '../components/ProjectCard'
 import homewardMockup from '../assets/images/homeward-mockup.jpg'
 import luceMockup from '../assets/images/luce-mockup.jpg'
@@ -8,7 +9,7 @@ import bendiLogo from '../assets/images/logos/bendi-logo.png'
 import buSparkLogo from '../assets/images/logos/bu-spark.png'
 import figmaLogo from '../assets/images/logos/figma.png'
 import bostonHacksLogo from '../assets/images/logos/bostonhacks-white.png'
-import { isHiddenPath, SHOW_BENDI_CASE_STUDY } from '../config/hidden'
+import { CENSE_PATH, isHiddenPath, SHOW_BENDI_CASE_STUDY, SHOW_CENSE_CASE_STUDY } from '../config/hidden'
 import { CASE_STUDIES_ID } from '../hooks/useWorkLinkHandler'
 import styles from './Landing.module.css'
 
@@ -18,30 +19,42 @@ const FACTS = [
   { text: 'Graphic design + advertising, BU ’27', color: 'var(--confetti-cobalt)' },
 ]
 
+// Order and meta lines from the Figma "Landing — FINAL (A)" square grid.
 const PROJECTS = [
   {
-    title: 'Homeward Scoring Platform',
-    description:
-      'Turned a board game’s clunky Excel scoring sheet into a friendly tablet tool for players of every background.',
-    tags: ['UX Research', 'Design System'],
-    href: '/work/homeward',
-    image: homewardMockup,
-    imageAlt: 'Homeward scoring platform shown on a tablet',
+    title: 'Cense',
+    description: 'Built the design system for a live web app that guides students to their first credit card.',
+    meta: 'Product design · Design system · 2026',
+    // Becomes a link once the case study is switched on in src/config/hidden.js.
+    href: SHOW_CENSE_CASE_STUDY ? CENSE_PATH : undefined,
+    comingSoon: !SHOW_CENSE_CASE_STUDY,
+    cover: (
+      <CenseHero fill alt="Cense app on a phone: the first-month screen, two of three stars lit" />
+    ),
   },
   {
     title: 'Immigration Enforcement Reporter',
     description:
       'Audited a civic mapping tool and rewrote its About section to close the gap between what users expected and what it offers.',
-    tags: ['UX Research', 'Content Design'],
+    meta: 'UX research · Content design · 2026',
     href: '/work/immigrationenforcementreporter',
     image: luceMockup,
     imageAlt: 'Immigration Enforcement Reporter mapping tool shown on a desktop monitor',
   },
   {
+    title: 'Homeward Scoring Platform',
+    description:
+      'Turned a board game’s clunky Excel scoring sheet into a friendly tablet tool for players of every background.',
+    meta: 'UX research · Design system · 2026',
+    href: '/work/homeward',
+    image: homewardMockup,
+    imageAlt: 'Homeward scoring platform shown on a tablet',
+  },
+  {
     title: 'BostonHacks 2025',
     description:
       'Art directed a Frutiger Aero–inspired identity for BU’s largest student-run hackathon, across social, web and merch.',
-    tags: ['Brand Identity', 'Visual Systems'],
+    meta: 'Brand identity · Visual systems · 2025',
     href: '/work/bostonhacks',
     image: bhacksMockup,
     imageAlt: 'BostonHacks 2025 brand shown on a laptop',
@@ -54,7 +67,7 @@ if (SHOW_BENDI_CASE_STUDY) {
   PROJECTS.push({
     title: 'Bendi Wellness',
     description: 'Product design for a prenatal yoga and wellness web app. Case study coming soon.',
-    tags: ['Product Design', 'Web App'],
+    meta: 'Product design · Web app · 2026',
   })
 }
 
@@ -104,7 +117,7 @@ function Landing() {
 
           <div className={styles.grid}>
             {SHOWN_PROJECTS.map((project, i) => (
-              <ProjectCard key={project.title} {...project} priority={i === 0} />
+              <ProjectCard key={project.title} {...project} priority={i < 2} />
             ))}
           </div>
         </section>

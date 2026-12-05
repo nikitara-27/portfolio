@@ -1,5 +1,5 @@
-/* Figma "Project card" (504:169): 728 wide, 480 cover, 14px stack gap
-   (plus a 6px spacer between cover and title row). */
+/* Figma "Landing — FINAL (A)" project card (692:2898): 724 × 480 cover,
+   12px stack gap, 8px extra above the name row. */
 .card {
   display: flex;
   flex-direction: column;
@@ -13,11 +13,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 728 / 480;
-  /* Figma has a 6px spacer between two 14px gaps → 34px to the title row. */
-  margin-bottom: 16px;
+  aspect-ratio: 724 / 480;
+  /* Name row has 8px top padding in Figma → 20px from cover to name. */
+  margin-bottom: 8px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-image);
+  border-radius: var(--radius);
   background: var(--bg-placeholder);
   transition: transform 200ms ease;
 }
@@ -48,6 +49,11 @@
   color: var(--text-secondary);
 }
 
+.comingSoon {
+  flex: none;
+  color: var(--text-secondary);
+}
+
 .arrow {
   color: var(--accent-link);
   transition: transform 200ms ease;
@@ -57,13 +63,9 @@
   margin: 0;
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.meta {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: var(--text-secondary);
 }
 
 /* "View case study →" pill (Figma 516:967): follows the cursor over the
@@ -99,12 +101,6 @@ a.card:focus-visible .cover {
 a.card:hover .arrow,
 a.card:focus-visible .arrow {
   transform: translateX(4px);
-}
-
-@media (max-width: 720px) {
-  .cover {
-    border-radius: 20px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

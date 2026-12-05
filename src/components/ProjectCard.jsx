@@ -1,16 +1,28 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import Tag from './Tag'
 import styles from './ProjectCard.module.css'
 
-// Figma "Project card" (504:169): cover image, mono project name
-// with a blue arrow, a one-line summary, and tags. With `href` the whole card
-// is one link and hovering the cover shows a "View case study →" pill that
-// follows the cursor (Figma 516:967); without it (case study coming soon) the
-// card is plain and has no arrow. Without `image` the cover shows the
-// #F2F2F0 placeholder.
-function ProjectCard({ href, title, description, tags = [], image, imageAlt = '', priority = false }) {
+// Figma "Landing — FINAL (A)" project card (692:2898): cover with a 6px
+// radius and 1px outline, a grey name row with a blue arrow, the outcome
+// headline, and one grey meta line ("UX research · Design system · 2026").
+// With `href` the whole card is one link and hovering the cover shows a
+// "View case study →" pill that follows the cursor (Figma 516:967).
+// `comingSoon` cards show a "Coming soon" label instead of the arrow and are
+// not links. `cover` replaces the image with any element (e.g. an animated
+// hero); without either the cover shows the #F2F2F0 placeholder.
+function ProjectCard({
+  href,
+  title,
+  description,
+  meta,
+  image,
+  imageAlt = '',
+  cover,
+  comingSoon = false,
+  priority = false,
+}) {
   const pillRef = useRef(null)
+  const isLink = Boolean(href) && !comingSoon
 
   // Positions the pill at the cursor without re-rendering.
   const movePill = (e) => {
@@ -21,22 +33,27 @@ function ProjectCard({ href, title, description, tags = [], image, imageAlt = ''
     pill.style.setProperty('--y', `${e.clientY - rect.top}px`)
   }
 
+  let coverContent = cover
+  if (!coverContent) {
+    coverContent = image ? (
+      <img
+        src={image}
+        alt={imageAlt}
+        className={styles.image}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
+        decoding="async"
+      />
+    ) : (
+      <span className={`${styles.placeholder} t-body-sm`}>Cover image / device mockup</span>
+    )
+  }
+
   const body = (
     <>
-      <div className={styles.cover} onPointerMove={href ? movePill : undefined}>
-        {image ? (
-          <img
-            src={image}
-            alt={imageAlt}
-            className={styles.image}
-            loading={priority ? 'eager' : 'lazy'}
-            fetchPriority={priority ? 'high' : undefined}
-            decoding="async"
-          />
-        ) : (
-          <span className={`${styles.placeholder} t-body-sm`}>Cover image / device mockup</span>
-        )}
-        {href && (
+      <div className={styles.cover} onPointerMove={isLink ? movePill : undefined}>
+        {coverContent}
+        {isLink && (
           <span ref={pillRef} className={`${styles.hoverPill} t-body-sm`} aria-hidden="true">
             View case study →
           </span>
@@ -44,8 +61,9 @@ function ProjectCard({ href, title, description, tags = [], image, imageAlt = ''
       </div>
 
       <div className={styles.titleRow}>
-        <h3 className={`${styles.title} t-card`}>{title}</h3>
-        {href && (
+        <h3 className={`${styles.title} t-body-sm`}>{title}</h3>
+        {comingSoon && <span className={`${styles.comingSoon} t-label`}>Coming soon</span>}
+        {isLink && (
           <span className={`${styles.arrow} t-body`} aria-hidden="true">
             →
           </span>
@@ -54,24 +72,18 @@ function ProjectCard({ href, title, description, tags = [], image, imageAlt = ''
 
       <p className={`${styles.description} t-body-lg`}>{description}</p>
 
-      {tags.length > 0 && (
-        <ul className={styles.tags} aria-label="Tags">
-          {tags.map((tag) => (
-            <li key={tag}>
-              <Tag>{tag}</Tag>
-            </li>
-          ))}
-        </ul>
-      )}
+      {meta && <p className={`${styles.meta} t-body-sm`}>{meta}</p>}
     </>
   )
 
-  return href ? (
+  return isLink ? (
     <Link to={href} className={styles.card}>
       {body}
     </Link>
   ) : (
-    <article className={styles.card}>{body}</article>
+    <article className={styles.card} aria-disabled={comingSoon ? 'true' : undefined}>
+      {body}
+    </article>
   )
 }
 

@@ -1,0 +1,10 @@
+/* Fills its positioned parent (e.g. a project card cover). The component
+   letterboxes its 16:9 scene and its own backdrop fills the rest. */
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background: #0b1045; /* the hero's backdrop, shown until the script loads */
+}
