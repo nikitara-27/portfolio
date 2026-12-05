@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Lightbox from '../Lightbox'
-import { PHONE, REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
+import DemoPhone from './DemoPhone'
 import styles from './cense.module.css'
 
 // Decision 2 "after" phone (Cense case study).
@@ -216,60 +215,22 @@ function FlowDemo({ running }) {
 function FlowExplore({ reduced }) {
   const [view, go] = useFlow(reduced)
   return (
-    <div className={styles.flowLarge}>
-      <div className={styles.phone}>
-        <FlowScreens view={view} go={go} interactive pulse={!reduced} />
-      </div>
+    <div className={styles.phone}>
+      <FlowScreens view={view} go={go} interactive pulse={!reduced} />
     </div>
   )
 }
 
 function FlowPhone() {
-  const reduced = useMediaQuery(REDUCED_MOTION)
-  const wrapRef = useRef(null)
-  const [visible, setVisible] = useState(false)
-  const [open, setOpen] = useState(false)
-  // Bumped on close, so the demo restarts from the results screen.
-  const [demoKey, setDemoKey] = useState(0)
-
-  useEffect(() => {
-    const el = wrapRef.current
-    if (!el) return undefined
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.5 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
   return (
-    <>
-      <div ref={wrapRef} className={styles.flowWrap}>
-        <FlowDemo key={demoKey} running={visible && !open && !reduced} />
-        <button
-          type="button"
-          className={styles.flowOpen}
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
-          aria-label="Cense results screen with three card options. Open it larger to explore it yourself"
-        />
-      </div>
-      <Lightbox
-        open={open}
-        onClose={() => {
-          setOpen(false)
-          setDemoKey((k) => k + 1)
-        }}
-        label="Cense results, compare and card screens"
-        caption="Tap Compare or the top match to explore."
-      >
-        <FlowExplore reduced={reduced} />
-      </Lightbox>
-    </>
+    <DemoPhone
+      label="Cense results screen with three card options. Open it larger to explore it yourself"
+      dialogLabel="Cense results, compare and card screens"
+      caption="Tap Compare or the top match to explore."
+      renderDemo={(running) => <FlowDemo running={running} />}
+      renderExplore={(reduced) => <FlowExplore reduced={reduced} />}
+    />
   )
-}
-
-export function FlowPhoneNote() {
-  const phone = useMediaQuery(PHONE)
-  return phone ? 'Tap to explore it yourself.' : 'Click to explore it yourself.'
 }
 
 export default FlowPhone

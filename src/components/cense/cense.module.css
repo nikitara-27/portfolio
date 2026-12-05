@@ -1,14 +1,6 @@
 /* Cense case study: interactive pieces (TabbedPhone, BrandMoments). */
 
 /* ---- Decision 1 "after" phone --------------------------------------------- */
-.staticShot {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
 /* Fills the phone frame (.baPhone); cqw inside = % of the screen width. */
 .phone {
   position: absolute;
@@ -251,11 +243,14 @@
 @media (prefers-reduced-motion: reduce) {
   .hotspot[data-pulse],
   .ripple,
+  .shot,
+  .tabBarLayer,
   .flowEnter,
   .flowUnder,
   .flowExitBack,
   .flowRevealBack {
     animation: none;
+    transition: none;
   }
 }
 
@@ -312,6 +307,13 @@
     background: rgb(124 92 214 / 0);
     box-shadow: 0 0 0 10px rgb(124 92 214 / 0);
   }
+}
+
+/* Ripple on a Next steps / Card details tab. */
+.tabRipple {
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
 }
 
 /* The phone, larger, in the lightbox. */

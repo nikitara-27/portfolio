@@ -10,8 +10,9 @@ import {
   Reflection,
 } from '../components/caseStudy/blocks'
 import BrandMoments from '../components/cense/BrandMoments'
-import FlowPhone, { FlowPhoneNote } from '../components/cense/FlowPhone'
-import TabbedPhone, { TabbedPhoneNote } from '../components/cense/TabbedPhone'
+import { DemoPhoneNote } from '../components/cense/DemoPhone'
+import FlowPhone from '../components/cense/FlowPhone'
+import TabbedPhone from '../components/cense/TabbedPhone'
 import luceMockup from '../assets/images/luce-mockup.jpg'
 import styles from './CenseCaseStudy.module.css'
 
@@ -189,10 +190,10 @@ const SECTIONS = [
               position: '50% 62%',
             },
             after: {
-              // Scrolls, with working Next steps / Card details tabs.
+              // Switches tabs by itself; click to explore it larger.
               content: <TabbedPhone />,
               label: 'After · constellation on Home',
-              note: <TabbedPhoneNote />,
+              note: <DemoPhoneNote />,
             },
           }}
           weighed="Duolingo-style streaks punish a missed day. Stars only light up, so progress never feels like falling behind."
@@ -216,7 +217,7 @@ const SECTIONS = [
               // Clickable: Compare side by side and the top match card.
               content: <FlowPhone />,
               label: 'After · three options, each explained',
-              note: <FlowPhoneNote />,
+              note: <DemoPhoneNote />,
             },
           }}
           weighed="more options means more to read, so we kept the details on the card page and added a compare view."

@@ -1,14 +1,14 @@
-import { useRef, useState } from 'react'
-import { PHONE, REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useEffect, useRef, useState } from 'react'
+import DemoPhone from './DemoPhone'
 import styles from './cense.module.css'
 
-// Decision 1 "after" phone (Cense case study): the card home screen scrolls
-// inside the phone frame, the app's tab bar stays pinned to the bottom, and
-// invisible buttons over the "Next steps / Card details" switch cross-fades
-// between the two tabs' screenshots.
-// - Phones: no inner scrolling (page scrolling is never caught by the phone);
-//   the tabs still switch.
-// - Reduced motion: a static Next steps screenshot, as in the Figma frame.
+// Decision 1 "after" phone (Cense case study): the card home screen with its
+// "Next steps / Card details" switch.
+// - On the page: every ~3s a soft tap ripple lands on the other tab and the
+//   screen cross-fades to it (paused offscreen; still with reduced motion).
+// - Clicked: opens larger in the lightbox, where you scroll the screen and
+//   tap the tabs yourself (real buttons with aria-pressed). The app's tab bar
+//   stays pinned to the bottom of the phone.
 //
 // Positions are measured on the 780px-wide screenshots and given in cqw
 // (percent of the screen's width), so they scale with the phone.
@@ -40,16 +40,15 @@ const TAB_BOXES = [
   { left: 51.3, width: 42.2 },
 ]
 
-function TabbedPhone() {
-  const reduced = useMediaQuery(REDUCED_MOTION)
-  const phone = useMediaQuery(PHONE)
-  const [active, setActive] = useState(0)
-  const [atEnd, setAtEnd] = useState(false)
-  const scrollRef = useRef(null)
+const RIPPLE_MS = 650
+const HOLD_MS = 2350 // + the ripple ≈ one switch every 3s
 
-  if (reduced) {
-    return <img src={SCREENS[0].image} alt={SCREENS[0].alt} className={styles.staticShot} loading="lazy" />
-  }
+// The phone's screen: both tabs' screenshots stacked (cross-fading), the tab
+// switch (buttons when interactive, a ripple in the demo), a scroll hint and
+// the pinned tab bar.
+function TabScreens({ active, onSelect, interactive, ripple }) {
+  const scrollRef = useRef(null)
+  const [atEnd, setAtEnd] = useState(false)
 
   const onScroll = () => {
     const el = scrollRef.current
@@ -57,49 +56,59 @@ function TabbedPhone() {
   }
 
   return (
-    <div className={styles.phone}>
+    <div className={`${styles.phone} ${interactive ? '' : styles.flowDemo}`} aria-hidden={interactive ? undefined : 'true'}>
       <div
         ref={scrollRef}
         className={styles.phoneScroll}
         onScroll={onScroll}
         // Lenis (smooth page scrolling) leaves wheel events here alone.
         data-lenis-prevent
-        // Focusable on desktop so the arrow keys can scroll it.
-        tabIndex={phone ? undefined : 0}
-        role={phone ? undefined : 'region'}
-        aria-label={phone ? undefined : 'Cense card home screen (scrollable)'}
+        // Focusable so the arrow keys can scroll it.
+        tabIndex={interactive ? 0 : undefined}
+        role={interactive ? 'region' : undefined}
+        aria-label={interactive ? 'Cense card home screen (scrollable)' : undefined}
       >
         <div className={styles.screen}>
           {SCREENS.map(({ image, alt, label }, i) => (
             <img
               key={label}
               src={image}
-              alt={alt}
+              alt={interactive ? alt : ''}
               className={styles.shot}
               data-active={i === active || undefined}
-              aria-hidden={i === active ? undefined : 'true'}
-              loading="lazy"
+              aria-hidden={interactive && i === active ? undefined : 'true'}
             />
           ))}
-          <div role="group" aria-label="Card tabs" className={styles.tabs} style={{ top: `${SWITCH_TOP}cqw`, height: `${SWITCH_HEIGHT}cqw` }}>
-            {SCREENS.map(({ label }, i) => (
-              <button
-                key={label}
-                type="button"
-                className={styles.tab}
-                style={{ left: `${TAB_BOXES[i].left}cqw`, width: `${TAB_BOXES[i].width}cqw` }}
-                aria-pressed={i === active}
-                onClick={() => setActive(i)}
-              >
-                <span className="visually-hidden">{label}</span>
-              </button>
-            ))}
+          <div
+            role={interactive ? 'group' : undefined}
+            aria-label={interactive ? 'Card tabs' : undefined}
+            className={styles.tabs}
+            style={{ top: `${SWITCH_TOP}cqw`, height: `${SWITCH_HEIGHT}cqw` }}
+          >
+            {SCREENS.map(({ label }, i) => {
+              const style = { left: `${TAB_BOXES[i].left}cqw`, width: `${TAB_BOXES[i].width}cqw` }
+              if (!interactive) {
+                return ripple === i ? <span key={label} className={`${styles.ripple} ${styles.tabRipple}`} style={style} /> : null
+              }
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  className={styles.tab}
+                  style={style}
+                  aria-pressed={i === active}
+                  onClick={() => onSelect(i)}
+                >
+                  <span className="visually-hidden">{label}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>
 
-      {/* Scroll hint, gone once you reach the end (and on phones). */}
-      <span className={styles.fade} data-hidden={atEnd || phone || undefined} aria-hidden="true" />
+      {/* Scroll hint, gone once you reach the end. */}
+      <span className={styles.fade} data-hidden={atEnd || undefined} aria-hidden="true" />
 
       {/* The tab bar, pinned: the bottom strip of the current screenshot. */}
       <span className={styles.tabBar} aria-hidden="true">
@@ -116,12 +125,41 @@ function TabbedPhone() {
   )
 }
 
-// The small hint under the phone (none when it's static).
-export function TabbedPhoneNote() {
-  const reduced = useMediaQuery(REDUCED_MOTION)
-  const phone = useMediaQuery(PHONE)
-  if (reduced) return null
-  return phone ? 'Tap the tabs to explore.' : 'Scroll and tap the tabs to explore.'
+// On the page: ripple on the other tab, switch, hold, repeat.
+function TabsDemo({ running }) {
+  const [active, setActive] = useState(0)
+  const [rippling, setRippling] = useState(false)
+
+  useEffect(() => {
+    if (!running) return undefined
+    const t = rippling
+      ? setTimeout(() => {
+          setActive((a) => 1 - a)
+          setRippling(false)
+        }, RIPPLE_MS)
+      : setTimeout(() => setRippling(true), HOLD_MS)
+    return () => clearTimeout(t)
+  }, [running, rippling])
+
+  return <TabScreens active={active} interactive={false} ripple={running && rippling ? 1 - active : null} />
+}
+
+// In the lightbox: scroll and tap the tabs yourself.
+function TabsExplore() {
+  const [active, setActive] = useState(0)
+  return <TabScreens active={active} onSelect={setActive} interactive />
+}
+
+function TabbedPhone() {
+  return (
+    <DemoPhone
+      label="Cense card home screen with Next steps and Card details tabs. Open it larger to explore it yourself"
+      dialogLabel="Cense card home screen"
+      caption="Scroll and tap the tabs to explore."
+      renderDemo={(running) => <TabsDemo running={running} />}
+      renderExplore={() => <TabsExplore />}
+    />
+  )
 }
 
 export default TabbedPhone
