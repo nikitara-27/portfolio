@@ -313,16 +313,13 @@
 .brandScroll {
   position: relative;
   width: 100%;
+  height: 200vh;
 }
 
 .brandStage {
   position: sticky;
-  top: calc(var(--nav-height) + 64px);
+  top: calc(var(--nav-height) + 24px);
   display: grid;
-}
-
-.brandSpacer {
-  height: 100vh;
 }
 
 .brandState {
@@ -339,20 +336,24 @@
   gap: 40px;
 }
 
-/* Pinned version: both states in one cell, cross-fading. */
+/* Pinned version: both states in one cell (so the height never changes),
+   cross-fading in place. Only opacity animates. */
 .brandLayer {
   grid-area: 1 / 1;
   opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 300ms ease,
-    visibility 0s linear 300ms;
+  pointer-events: none;
+  transition: opacity 400ms ease-in-out;
 }
 
 .brandLayer[data-active] {
   opacity: 1;
-  visibility: visible;
-  transition: opacity 300ms ease;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brandLayer {
+    transition: none;
+  }
 }
 
 .brandMedia {
@@ -418,7 +419,7 @@
   transform: translate(-50%, -50%);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 767px) {
   .brandState {
     gap: 16px;
   }
