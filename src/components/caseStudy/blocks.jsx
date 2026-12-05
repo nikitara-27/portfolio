@@ -275,10 +275,11 @@ function ZoomButton({ onOpen, className, children }) {
 // A row of phone screens joined by arrows, each with a short label. Every
 // screen opens in a lightbox with previous / next (buttons, ← →, swipe).
 // - 768px and up: a sticky horizontal scroll. The screens are 520px tall and
-//   the strip is wider than the column. It pins at the middle of the screen
-//   and slides left 1px for every 1px of vertical scroll, from the first
-//   screen on the column's left edge to the last on the page's right margin,
-//   then lets go. The label of the screen nearest the middle turns accent.
+//   the strip is wider than the column. It pins at the middle of the screen,
+//   holds still a moment, then glides left as you scroll (slowed and
+//   smoothed, see JourneyScrub), from the first screen on the column's left
+//   edge to the last on the page's right margin, holds, then lets go. The
+//   label of the screen nearest the middle turns accent.
 // - Under 768px: a native swipe row (snaps one screen at a time, the next one
 //   peeking in) with a "Swipe →" hint that goes after the first swipe.
 // - Reduced motion (any width): a native scrollable row with arrow buttons.
@@ -324,10 +325,26 @@ function JourneyList({ steps, onOpen, listRef, className, current, eager, onScro
   )
 }
 
-// Desktop: the sticky, scroll-scrubbed strip.
-// Track height = stage height + travel, where travel = strip width − column
-// width. The stage stays pinned for exactly `travel` px of scrolling, so the
-// strip moves 1px sideways per 1px down.
+// Desktop: the sticky strip. It never takes over the wheel or trackpad; it
+// just makes the moment hard to miss:
+// - Slower: the strip's travel is spread over SLOW × as much scrolling.
+// - A catch: LEAD of the viewport height of scrolling where the strip sits
+//   pinned and still before it moves, and TAIL after it reaches the end.
+// - Smoothed: the strip follows a smoothed copy of the scroll position that
+//   eases LERP of the way toward the real one each frame (a fast flick
+//   glides instead of jumping), and stops once it's within 0.5px.
+// - Held: if a flick carries the page past the pinned part before the glide
+//   has finished, the stage is held in place (translateY) until it has, so
+//   Ask Penny is always fully shown, then eases away with the page.
+// Track height = stage height + LEAD + travel × SLOW + TAIL, where travel =
+// strip width − column width (first screen on the column's left edge, last
+// on the page's right margin).
+const SLOW = 1.8
+const LERP = 0.08 // per 60fps frame (scaled for other frame rates)
+const LEAD = 0.25 // × viewport height
+const TAIL = 0.25 // × viewport height
+const CATCH_UP = 0.2 // used instead while the page is already past the pinned part
+
 function JourneyScrub({ steps, onOpen }) {
   const trackRef = useRef(null)
   const stageRef = useRef(null)
@@ -339,16 +356,30 @@ function JourneyScrub({ steps, onOpen }) {
     const stage = stageRef.current
     const list = listRef.current
     let travel = 0
+    let lead = 0
+    let tail = 0
+    let into = 0 // px scrolled into the track (real)
+    let v = 0 // the smoothed copy the strip follows
     let frame = 0
+    let last = 0
 
-    // Scrubbed: the strip's position follows the scroll exactly (no easing).
-    const update = () => {
-      frame = 0
-      const rect = track.getBoundingClientRect()
+    const pinnedEnd = () => lead + travel * SLOW + tail
+    const readInto = () => {
       const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
-      const p = travel > 0 ? Math.min(1, Math.max(0, (stickyTop - rect.top) / travel)) : 0
+      into = stickyTop - track.getBoundingClientRect().top
+    }
+    // How far past either end of the pinned part a scroll position is.
+    const outside = (t) => (t < 0 ? t : t > pinnedEnd() ? t - pinnedEnd() : 0)
+
+    const paint = () => {
+      const run = travel * SLOW
+      const p = run > 0 ? Math.min(1, Math.max(0, (v - lead) / run)) : 0
       list.style.transform = `translate3d(${-p * travel}px, 0, 0)`
-      // The screen nearest the middle of the column.
+      // Hold the stage where the smoothed position says it is.
+      const hold = outside(into) - outside(v)
+      stage.style.transform = Math.abs(hold) > 0.5 ? `translate3d(0, ${hold}px, 0)` : ''
+      // Progress cue: the screen nearest the middle of the column.
+      const rect = track.getBoundingClientRect()
       const middle = rect.left + rect.width / 2
       let best = 0
       let bestDist = Infinity
@@ -363,6 +394,23 @@ function JourneyScrub({ steps, onOpen }) {
       setCurrent(best)
     }
 
+    const tick = (now) => {
+      frame = 0
+      readInto()
+      const dt = last ? Math.min(64, now - last) : 16.7
+      last = now
+      const k = 1 - Math.pow(1 - (outside(into) ? CATCH_UP : LERP), dt / 16.7)
+      const gap = into - v
+      v = Math.abs(gap) <= 0.5 ? into : v + gap * k
+      paint()
+      if (v !== into) frame = requestAnimationFrame(tick)
+      else last = 0
+    }
+
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
     const measure = () => {
       const rect = track.getBoundingClientRect()
       // The stage reaches out to the window's right edge (screens slide in
@@ -370,13 +418,14 @@ function JourneyScrub({ steps, onOpen }) {
       const bleed = Math.max(0, document.documentElement.clientWidth - rect.right)
       stage.style.setProperty('--bleed', `${bleed}px`)
       travel = Math.max(0, list.offsetWidth - rect.width)
+      lead = window.innerHeight * LEAD
+      tail = window.innerHeight * TAIL
       stage.style.setProperty('--stage-h', `${stage.offsetHeight}px`)
-      track.style.height = `${stage.offsetHeight + travel}px`
-      update()
-    }
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
+      track.style.height = `${stage.offsetHeight + lead + travel * SLOW + tail}px`
+      // No glide on load or resize: jump straight to the right place.
+      readInto()
+      v = into
+      paint()
     }
 
     measure()
@@ -385,15 +434,16 @@ function JourneyScrub({ steps, onOpen }) {
     ro.observe(list)
     const imgs = [...list.querySelectorAll('img')]
     imgs.forEach((img) => img.addEventListener('load', measure))
-    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', kick, { passive: true })
     window.addEventListener('resize', measure)
     return () => {
       cancelAnimationFrame(frame)
       ro.disconnect()
       imgs.forEach((img) => img.removeEventListener('load', measure))
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', kick)
       window.removeEventListener('resize', measure)
       list.style.transform = ''
+      stage.style.transform = ''
       track.style.height = ''
     }
   }, [])
