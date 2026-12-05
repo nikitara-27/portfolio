@@ -5,8 +5,8 @@ import styles from './cense.module.css'
 // Decision 1 "after" phone (Cense case study): the card home screen with its
 // "Next steps / Card details" switch.
 // - On the page: an autoplaying walkthrough (PhoneDemo, shared with
-//   Decision 2): each tab scrolls down and back up, and the finger taps
-//   between Next steps and Card details.
+//   Decision 2): Next steps scrolls down, the finger taps the card and Card
+//   details pushes in, scrolls, then Next steps comes back and scrolls up.
 // - Clicked: opens larger in the lightbox, where you scroll the screen and
 //   tap the tabs yourself (real buttons with aria-pressed). The app's tab bar
 //   stays pinned to the bottom of the phone.
@@ -48,25 +48,29 @@ const DEMO = {
     { id: 'details', image: SCREENS[1].image, tabBar: SCREENS[1].tabBar },
   ],
   targets: {
-    // The two tabs of the switch, on the lavender track.
-    details: {
+    // The purple card on the navy header (x 90–689, y 514–753).
+    card: {
       screen: 'next',
-      center: [TAB_BOXES[1].left + TAB_BOXES[1].width / 2, SWITCH_TOP + SWITCH_HEIGHT / 2],
-      press: { box: [TAB_BOXES[1].left, SWITCH_TOP, TAB_BOXES[1].width, SWITCH_HEIGHT], round: '999px', bg: '#eceaf6' },
+      center: [49.9, 81.2],
+      press: { box: [11.54, 65.9, 76.8, 30.6], round: 3, bg: '#0a1045' },
     },
+    // The Next steps tab of the switch, on the lavender track.
     next: {
       screen: 'details',
       center: [TAB_BOXES[0].left + TAB_BOXES[0].width / 2, SWITCH_TOP + SWITCH_HEIGHT / 2],
       press: { box: [TAB_BOXES[0].left, SWITCH_TOP, TAB_BOXES[0].width, SWITCH_HEIGHT], round: '999px', bg: '#eceaf6' },
     },
   },
-  // Each tab: top, scroll to the bottom, hold, scroll back up, then tap the
-  // other tab (a tab switch is a quick cross-fade, not a push). It ends back
-  // on Next steps at the top, so the loop carries straight on.
+  // A seamless loop: it ends on exactly the frame it starts on (Next steps at
+  // the top), so it carries straight on with no fade. Each screen keeps its
+  // own scroll position, so Next steps comes back where it was left.
   steps: [
-    { screen: 'next', dwell: 1500, scroll: 'end', scrollMs: 1400, hold: 1000, back: 1000, tap: 'details' },
-    { screen: 'details', enter: 'swap', dwell: 1500, scroll: 'end', scrollMs: 1200, hold: 1000, back: 1000, tap: 'next' },
-    { screen: 'next', enter: 'swap', dwell: 1000 },
+    // Top, scroll to the bottom, hold, tap the card.
+    { screen: 'next', dwell: 1500, scroll: 'end', scrollMs: 1400, hold: 1000, tap: 'card' },
+    // Pushed in. Top, scroll down, hold, back up, tap Next steps.
+    { screen: 'details', enter: 'push', dwell: 1500, scroll: 'end', scrollMs: 1200, hold: 1000, back: 1000, tap: 'next' },
+    // Slides back in at the bottom, then scrolls up to the top: frame one.
+    { screen: 'next', enter: 'back', dwell: 0, scroll: 0, scrollMs: 1000, hold: 0 },
   ],
   startDelay: 600,
 }
