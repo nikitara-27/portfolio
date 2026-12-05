@@ -3,16 +3,16 @@ import DemoPhone from './DemoPhone'
 import styles from './cense.module.css'
 
 // Decision 2 "after" phone (Cense case study).
-// - On the page: a slow looping demo (tap ripple on Compare → compare screen
-//   → back → ripple on the top match → card page → back …), paused while
-//   offscreen. Clicking it opens the lightbox.
+// - On the page: an autoplaying walkthrough (PhoneDemo, shared with
+//   Decision 1): scroll, tap Compare → compare screen → back → tap the top
+//   match → card page, then fade back to the start. Clicking it opens the
+//   lightbox.
 // - In the lightbox: a clickable prototype. Results → Compare side by side,
 //   or → the top match's card page; the back arrow returns. Nothing plays
 //   on its own there.
-// Forward slides the new screen in from the right, back slides it out to the
-// right (250ms). Each screen scrolls inside the phone and starts at the top;
-// the app's tab bar stays pinned. Reduced motion: no demo (the results screen
-// sits still) and screens swap instantly.
+// In the lightbox, forward slides the new screen in from the right, back
+// slides it out to the right (250ms). Each screen scrolls inside the phone and starts at the top;
+// the app's tab bar stays pinned. Reduced motion: screens swap instantly.
 //
 // Boxes are measured on the 780px-wide screenshots and given in cqw (percent
 // of the screen's width), so they scale with the phone.
@@ -50,17 +50,25 @@ const SCREENS = {
   },
 }
 
-// The demo loop: each step does something, then waits `wait` ms.
-const DEMO = [
-  { wait: 1600 },
-  { scrollEnd: true, wait: 700 }, // bring Compare out from under the tab bar
-  { ripple: 'compare', wait: 650 },
-  { go: 'compare', wait: SLIDE_MS + 2500 },
-  { back: true, wait: SLIDE_MS + 1200 },
-  { ripple: 'card', wait: 650 },
-  { go: 'card', wait: SLIDE_MS + 2500 },
-  { back: true, wait: SLIDE_MS + 1000 },
-]
+// The autoplay walkthrough (timings: see TIMING in usePhoneAutoplay).
+const DEMO = {
+  screens: ['results', 'compare', 'card'].map((id) => ({ id, image: SCREENS[id].image, tabBar: `calc(${TAB_BAR}cqw + 1px)` })),
+  targets: {
+    compare: { screen: 'results', center: [49.95, 193.2], press: { box: [6.15, 186.15, 87.6, 14.1], round: 3, bg: '#fff' } },
+    // The back arrow itself (x 48–112, y 88–132).
+    back: { screen: 'compare', center: [10.26, 14.1], press: { box: [4.76, 8.6, 11, 11], round: '50%', bg: '#fff' } },
+    card: { screen: 'results', center: [49.95, 79.5], press: { box: [6.15, 59.23, 87.6, 40.5], round: 3, bg: '#fff' } },
+  },
+  steps: [
+    // Scroll first: brings Compare out from under the tab bar.
+    { screen: 'results', dwell: 2200, scroll: 'end', tap: 'compare' },
+    { screen: 'compare', enter: 'push', dwell: 2400, tap: 'back' },
+    { screen: 'results', enter: 'back', dwell: 2200, tap: 'card' },
+    { screen: 'card', enter: 'push', dwell: 3000 },
+  ],
+  // Starts 1.2s after Decision 1's, so the two never move in step.
+  startDelay: 1800,
+}
 
 // Screen history: current / leaving are { id, key }. key changes on every
 // visit, so a screen you come back to is a fresh one, scrolled to the top.
@@ -93,7 +101,7 @@ function useFlow(instant) {
   return [view, go]
 }
 
-function Screen({ id, interactive, pulse, ripple, layerClass, inert, onGo, autoFocusLabel }) {
+function Screen({ id, pulse, layerClass, inert, onGo, autoFocusLabel }) {
   const { image, alt, targets } = SCREENS[id]
   const scrollRef = useRef(null)
   const [atEnd, setAtEnd] = useState(false)
@@ -111,14 +119,11 @@ function Screen({ id, interactive, pulse, ripple, layerClass, inert, onGo, autoF
 
   return (
     <div className={`${styles.flowLayer} ${layerClass ?? ''}`} inert={inert} data-current={inert ? undefined : ''}>
-      <div ref={scrollRef} className={styles.phoneScroll} onScroll={onScroll} data-lenis-prevent data-scroller="">
+      <div ref={scrollRef} className={styles.phoneScroll} onScroll={onScroll} data-lenis-prevent>
         <div className={styles.screen}>
-          <img src={image} alt={interactive ? alt : ''} className={styles.flowShot} draggable="false" />
+          <img src={image} alt={alt} className={styles.flowShot} draggable="false" />
           {targets.map(({ label, to, back, box: [left, top, width, height], round }) => {
             const style = { left: `${left}cqw`, top: `${top}cqw`, width: `${width}cqw`, height: `${height}cqw`, borderRadius: `${round}cqw` }
-            if (!interactive) {
-              return ripple === to ? <span key={label} className={styles.ripple} style={style} aria-hidden="true" /> : null
-            }
             return (
               <button
                 key={label}
@@ -139,7 +144,7 @@ function Screen({ id, interactive, pulse, ripple, layerClass, inert, onGo, autoF
 }
 
 // The phone's screens (sliding layers) plus the pinned tab bar.
-function FlowScreens({ view, go, interactive, pulse, ripple }) {
+function FlowScreens({ view, go, pulse }) {
   const { current, leaving, dir } = view
   const layers = leaving
     ? dir === 'back'
@@ -159,13 +164,11 @@ function FlowScreens({ view, go, interactive, pulse, ripple }) {
         <Screen
           key={key}
           id={id}
-          interactive={interactive}
           layerClass={cls}
           inert={inert}
           pulse={pulse && id === 'results' && key === 0}
-          ripple={inert ? null : ripple}
           onGo={go}
-          autoFocusLabel={interactive && key === current.key && key !== 0 ? view.focus : null}
+          autoFocusLabel={key === current.key && key !== 0 ? view.focus : null}
         />
       ))}
 
@@ -182,41 +185,12 @@ function FlowScreens({ view, go, interactive, pulse, ripple }) {
   )
 }
 
-// On the page: the looping demo. `running` = in view, motion allowed and the
-// lightbox closed.
-function FlowDemo({ running }) {
-  const rootRef = useRef(null)
-  const [view, go] = useFlow(false)
-  const [step, setStep] = useState(0)
-  const ripple = running ? (DEMO[step].ripple ?? null) : null
-
-  useEffect(() => {
-    if (!running) return undefined
-    const { scrollEnd, go: to, back, wait } = DEMO[step]
-    if (scrollEnd) {
-      const el = rootRef.current?.querySelector('[data-current] [data-scroller]')
-      el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
-    }
-    if (to) go(to, false)
-    if (back) go('results', true)
-    const t = setTimeout(() => setStep((s) => (s + 1) % DEMO.length), wait)
-    return () => clearTimeout(t)
-    // `go` only calls setView, so it isn't a dependency.
-  }, [running, step]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  return (
-    <div ref={rootRef} className={`${styles.phone} ${styles.flowDemo}`} aria-hidden="true">
-      <FlowScreens view={view} go={go} interactive={false} ripple={ripple} />
-    </div>
-  )
-}
-
 // In the lightbox: the clickable prototype.
 function FlowExplore({ reduced }) {
   const [view, go] = useFlow(reduced)
   return (
     <div className={styles.phone}>
-      <FlowScreens view={view} go={go} interactive pulse={!reduced} />
+      <FlowScreens view={view} go={go} pulse={!reduced} />
     </div>
   )
 }
@@ -227,7 +201,7 @@ function FlowPhone() {
       label="Cense results screen with three card options. Open it larger to explore it yourself"
       dialogLabel="Cense results, compare and card screens"
       caption="Tap Compare or the top match to explore."
-      renderDemo={(running) => <FlowDemo running={running} />}
+      demo={DEMO}
       renderExplore={(reduced) => <FlowExplore reduced={reduced} />}
     />
   )

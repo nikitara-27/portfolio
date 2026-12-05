@@ -1,20 +1,32 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Lightbox from '../Lightbox'
+import PhoneDemo from './PhoneDemo'
 import { PHONE, REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
 import styles from './cense.module.css'
 
 // The "autoplay + click to explore" pattern for the Cense case study phones.
-// On the page, renderDemo(running) plays by itself while the phone is in
-// view (running is false offscreen, while the lightbox is open, and with
-// reduced motion). The whole phone is one button that opens
-// renderExplore(reduced) in the lightbox; closing it restarts the demo from
-// its first screen.
-function DemoPhone({ label, dialogLabel, caption, renderDemo, renderExplore }) {
+// On the page, `demo` autoplays (PhoneDemo). It pauses offscreen or while
+// the browser tab is hidden and resumes where it was; opening the lightbox
+// stops it cleanly, and closing it starts over from the first screen. With
+// reduced motion it just shows the first screen. The whole phone is one
+// button that opens renderExplore(reduced) in the lightbox.
+function usePageVisible() {
+  const [shown, setShown] = useState(() => !document.hidden)
+  useEffect(() => {
+    const update = () => setShown(!document.hidden)
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+  return shown
+}
+
+function DemoPhone({ label, dialogLabel, caption, demo, renderExplore }) {
   const reduced = useMediaQuery(REDUCED_MOTION)
+  const pageVisible = usePageVisible()
   const wrapRef = useRef(null)
   const [visible, setVisible] = useState(false)
   const [open, setOpen] = useState(false)
-  const [demoKey, setDemoKey] = useState(0)
+  const mode = reduced || open ? 'stop' : visible && pageVisible ? 'play' : 'pause'
 
   useEffect(() => {
     const el = wrapRef.current
@@ -27,15 +39,12 @@ function DemoPhone({ label, dialogLabel, caption, renderDemo, renderExplore }) {
   return (
     <>
       <div ref={wrapRef} className={styles.flowWrap}>
-        <Fragment key={demoKey}>{renderDemo(visible && !open && !reduced)}</Fragment>
+        <PhoneDemo demo={demo} mode={mode} />
         <button type="button" className={styles.flowOpen} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={label} />
       </div>
       <Lightbox
         open={open}
-        onClose={() => {
-          setOpen(false)
-          setDemoKey((k) => k + 1)
-        }}
+        onClose={() => setOpen(false)}
         label={dialogLabel}
         caption={caption}
       >

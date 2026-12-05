@@ -242,7 +242,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hotspot[data-pulse],
-  .ripple,
   .shot,
   .tabBarLayer,
   .flowEnter,
@@ -261,14 +260,6 @@
   inset: 0;
 }
 
-.flowDemo {
-  pointer-events: none;
-}
-
-.flowDemo .phoneScroll {
-  overflow: hidden; /* the demo scrolls itself; no wheel or touch capture */
-}
-
 .flowOpen {
   position: absolute;
   inset: 0;
@@ -285,35 +276,6 @@
   outline: 2px solid var(--accent-purple);
   outline-offset: -3px;
   border-radius: 15px;
-}
-
-/* A soft tap: a ring that swells and fades over the target. */
-.ripple {
-  position: absolute;
-  pointer-events: none;
-  animation: tapRipple 650ms ease-out both;
-}
-
-@keyframes tapRipple {
-  0% {
-    background: rgb(124 92 214 / 0);
-    box-shadow: 0 0 0 0 rgb(124 92 214 / 0);
-  }
-  30% {
-    background: rgb(124 92 214 / 0.16);
-    box-shadow: 0 0 0 2px rgb(124 92 214 / 0.5);
-  }
-  100% {
-    background: rgb(124 92 214 / 0);
-    box-shadow: 0 0 0 10px rgb(124 92 214 / 0);
-  }
-}
-
-/* Ripple on a Next steps / Card details tab. */
-.tabRipple {
-  top: 0;
-  height: 100%;
-  border-radius: 999px;
 }
 
 /* The phone, larger, in the lightbox. */
@@ -441,4 +403,114 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
+}
+
+/* ---- Autoplaying phone walkthroughs (PhoneDemo + usePhoneAutoplay) ------ */
+/* Only transform and opacity move. Inline styles from the engine override
+   these first-frame defaults. */
+.demo {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.demoLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-paper);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.demoLayer[data-first] {
+  opacity: 1;
+}
+
+.demoContent {
+  position: relative;
+  container-type: inline-size;
+  will-change: transform;
+}
+
+.demoRestart {
+  z-index: 3;
+}
+
+/* The tapped element, copied, so it can dip to 0.97 on press. */
+.demoPress {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.demoPress > span {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 100cqw auto;
+  will-change: transform;
+}
+
+.demoBars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+}
+
+.demoBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  background-size: 100% auto;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.demoBar[data-first] {
+  opacity: 1;
+}
+
+/* The finger: a soft 28px dot that glides to each target. */
+.demoDot,
+.demoRipple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.demoDot > span,
+.demoRipple > span {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.demoDot > span {
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  background: rgb(20 20 20 / 0.25);
+}
+
+.demoRipple {
+  z-index: 5;
+}
+
+.demoRipple > span {
+  top: -32px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  background: rgb(20 20 20 / 0.14);
 }
