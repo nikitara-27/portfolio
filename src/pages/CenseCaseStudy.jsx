@@ -31,8 +31,8 @@ const IMG = '/assets/cense'
 const RESULTS_NEW = `${IMG}/before-results.png`
 const RESULTS_OLD = `${IMG}/journey-3.png`
 
-// TODO: add the live web app's URL; until then "Try the web app" is plain text.
-const WEB_APP_URL = ''
+// The live web app.
+const WEB_APP_URL = 'https://www.censefinance.com'
 
 const META = [
   { label: 'Role', value: 'UX/ Product Designer' },
