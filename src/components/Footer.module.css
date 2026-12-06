@@ -25,8 +25,10 @@
   position: absolute;
   bottom: calc(100% - var(--overlap));
   left: calc(var(--page-margin) + 300px);
-  width: auto;
+  width: auto; /* height only, so it can't stretch */
+  max-width: none;
   height: 150px;
+  aspect-ratio: 488 / 300;
   pointer-events: none;
 }
 
@@ -43,13 +45,17 @@
 }
 
 .main {
-  display: grid;
-  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 32px;
 }
 
+/* The link column gives way when the row is tight; the cat never does. */
 .say {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -132,16 +138,20 @@
   pointer-events: none;
 }
 
-/* Right edge on the right content margin, centred with the left column. */
+/* Right edge on the right content margin, centred with the left column.
+   Only the height is set; the width follows the image's own shape. */
 .sitting {
   display: block;
-  justify-self: end;
+  flex-shrink: 0;
+  min-width: auto;
 }
 
 .sitting img {
   display: block;
   width: auto;
+  max-width: none;
   height: 420px;
+  aspect-ratio: 906 / 834;
 }
 
 .signoff {
@@ -196,7 +206,11 @@
   }
 
   .main {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
+  }
+
+  .say {
+    max-width: none;
   }
 
   .say {

@@ -112,7 +112,7 @@ function Footer() {
             {/* Tablet and up only; phones get the blank GIF instead. */}
             <picture className={styles.sitting}>
               <source media="(min-width: 768px)" srcSet={CAT_SITTING} width="906" height="834" />
-              <img src={BLANK} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              <img src={BLANK} alt="" aria-hidden="true" width="906" height="834" loading="lazy" decoding="async" />
             </picture>
           </div>
 
