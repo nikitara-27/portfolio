@@ -73,8 +73,9 @@ function CaseStudyPage({
                 <dt className="t-label">{name}</dt>
                 <dd className="t-ui">
                   {href ? (
-                    <a href={href} target="_blank" rel="noreferrer" className={styles.metaLink}>
-                      {value} <span aria-hidden="true">→</span>
+                    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.metaLink}>
+                      {value} <span aria-hidden="true">↗</span>
+                      <span className="visually-hidden"> (opens in a new tab)</span>
                     </a>
                   ) : (
                     value

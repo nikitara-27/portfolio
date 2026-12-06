@@ -40,8 +40,8 @@ const META = [
   { label: 'Timeline', value: 'Since Sept 2026' },
   { label: 'Tools', value: 'Figma (variables, components), Claude' },
   WEB_APP_URL
-    ? { label: 'Links', value: 'Try the web app', href: WEB_APP_URL }
-    : { label: 'Links', value: 'Try the web app →' },
+    ? { label: 'Link', value: 'Try the web app', href: WEB_APP_URL }
+    : { label: 'Link', value: 'Try the web app →' },
   { label: 'Status', value: 'Live • In active development' },
 ]
 
