@@ -31,6 +31,56 @@
   color: var(--text-primary);
 }
 
+.calloutTitled {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 40px 48px;
+}
+
+.calloutTitle {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.calloutText {
+  margin: 0;
+}
+
+/* Impact numbers: open columns under a hairline, no boxes. */
+.bigStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bigStat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-line);
+}
+
+.bigStatValue {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 72px;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.bigStatText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 .stat {
   display: flex;
   align-items: center;
@@ -140,6 +190,13 @@
 .caption {
   margin: 0;
   color: var(--text-secondary);
+}
+
+/* A zoomable Media image: the button is the frame. */
+.mediaZoom {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
 }
 
 .bordered {
@@ -617,6 +674,15 @@
 
   .callout {
     padding: 24px;
+  }
+
+  .bigStats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .bigStatValue {
+    font-size: 56px;
   }
 
   .phaseImage {

@@ -29,8 +29,31 @@ export function HowMightWe({ children, label = 'How might we' }) {
 }
 
 // Plain grey panel for a short standout note (same surface as How might we).
-export function Callout({ children }) {
-  return <div className={`${styles.callout} t-body`}>{children}</div>
+// With a title (e.g. "Developer handoff"), it gets a small grey heading and
+// roomier padding.
+export function Callout({ title, children }) {
+  if (!title) return <div className={`${styles.callout} t-body`}>{children}</div>
+  return (
+    <div className={`${styles.callout} ${styles.calloutTitled}`}>
+      <h3 className={`${styles.calloutTitle} t-h4`}>{title}</h3>
+      <p className={`${styles.calloutText} t-body`}>{children}</p>
+    </div>
+  )
+}
+
+// Large accent numbers in open columns (an Impact row): each a value and a
+// short grey line under a hairline. Stacks on phones.
+export function BigStats({ items }) {
+  return (
+    <ul className={styles.bigStats}>
+      {items.map(({ value, text }) => (
+        <li key={value} className={styles.bigStat}>
+          <p className={styles.bigStatValue}>{value}</p>
+          <p className={`${styles.bigStatText} t-body-sm`}>{text}</p>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 // A big number with one line of context.
@@ -171,11 +194,32 @@ function MediaItem({ image, video, poster, alt = '', placeholder, className, asp
 }
 
 // Full-width image or video (900 × 540 by default) with a one-line caption.
-export function Media({ caption, ...item }) {
+// zoom (images only): click to open it larger in the lightbox; a string is
+// used as the lightbox caption.
+export function Media({ caption, zoom, ...item }) {
+  const [open, setOpen] = useState(false)
+  const media = <MediaItem {...item} placeholder="Final screen / video" className={styles.mediaLarge} />
+  const zoomable = zoom && item.image
   return (
     <figure className={styles.media}>
-      <MediaItem {...item} placeholder="Final screen / video" className={styles.mediaLarge} />
+      {zoomable ? (
+        <ZoomButton className={styles.mediaZoom} onOpen={() => setOpen(true)}>
+          {media}
+        </ZoomButton>
+      ) : (
+        media
+      )}
       {caption && <figcaption className={`${styles.caption} t-body-sm`}>{caption}</figcaption>}
+      {zoomable && (
+        <Lightbox
+          open={open}
+          onClose={() => setOpen(false)}
+          label={item.alt}
+          caption={typeof zoom === 'string' ? zoom : undefined}
+        >
+          <img src={item.image} alt={item.alt} />
+        </Lightbox>
+      )}
     </figure>
   )
 }

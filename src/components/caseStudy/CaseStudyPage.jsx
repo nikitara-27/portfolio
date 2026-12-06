@@ -10,7 +10,8 @@ import styles from './CaseStudyPage.module.css'
 // headline, meta row), full-width hero, then a sticky contents list beside a
 // ~900px column of numbered sections, a Next project link and the footer.
 //
-// sections: [{ id, title, content }] — numbered 01, 02, … automatically.
+// sections: [{ id, title, navTitle?, content }] — numbered 01, 02, …
+//   automatically. navTitle: a different name in the contents list.
 //   content can also be a function ({ heading }) => node, for a section that
 //   places its own numbered heading (e.g. inside a sticky stage).
 // meta: [{ label, value, href? }]
@@ -112,7 +113,7 @@ function CaseStudyPage({
             <p className={`${styles.contentsLabel} t-label`}>Contents</p>
             {/* On phones this is a sticky, sideways-scrolling row (see CSS). */}
             <ol ref={listRef} className={styles.contentsList} data-at-end={atEnd || undefined}>
-              {sections.map(({ id, title: sectionTitle }) => (
+              {sections.map(({ id, title: sectionTitle, navTitle }) => (
                 <li key={id}>
                   <a
                     href={`#${id}`}
@@ -121,7 +122,7 @@ function CaseStudyPage({
                     onClick={(e) => goTo(e, id)}
                   >
                     <span className={styles.contentsDot} aria-hidden="true" />
-                    {sectionTitle}
+                    {navTitle ?? sectionTitle}
                   </a>
                 </li>
               ))}

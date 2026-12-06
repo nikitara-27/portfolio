@@ -2,9 +2,12 @@ import CaseStudyPage from '../components/caseStudy/CaseStudyPage'
 import CenseHero from '../components/CenseHero'
 import {
   BeforeAfter,
+  BigStats,
+  Callout,
   Columns,
   HowMightWe,
   Journey,
+  Media,
   Paragraph,
   PullQuote,
   Reflection,
@@ -16,8 +19,9 @@ import TabbedPhone from '../components/cense/TabbedPhone'
 import luceMockup from '../assets/images/luce-mockup.jpg'
 import styles from './CenseCaseStudy.module.css'
 
-// Figma "Case study — Cense" (658:2319). Built through 04 Design system's
-// "Why a galaxy? / Why Penny?"; the rest of that section and 05–07 come later.
+// Figma "Case study — Cense" (658:2319): 01 Impact through 05 Design system.
+// "The system in use" and "Reflection" are hidden in Figma for now; add them
+// to SECTIONS when they're ready.
 // Localhost only for now (SHOW_CENSE_CASE_STUDY in src/config/hidden.js).
 
 const IMG = '/assets/cense'
@@ -40,6 +44,10 @@ const META = [
     : { label: 'Links', value: 'Try the web app →' },
   { label: 'Status', value: 'Live • In active development' },
 ]
+
+// The summary strip under the hero (Problem / What I did / Result) is hidden
+// for now (hidden in Figma too): set to true to bring it back.
+const SHOW_SUMMARY = false
 
 const SUMMARY = [
   {
@@ -74,8 +82,31 @@ function Decision({ label, quote, cite, beforeAfter, children, weighed }) {
 
 const SECTIONS = [
   {
+    id: 'impact',
+    title: 'Impact',
+    content: (
+      <>
+        <Paragraph>
+          Cense went live this fall on the design system Katie and I built, and every student we tested it with got a
+          card match.
+        </Paragraph>
+        <BigStats
+          items={[
+            { value: '100%', text: 'of testers got a personalized match' },
+            { value: '18', text: 'components used across our screens, each with documented states' },
+            { value: 'Live', text: 'and the team keeps building from the system after handoff' },
+          ]}
+        />
+        <PullQuote cite="— A tester in our second round, on the galaxy theme">
+          “Subtle, present, but not heavy-handed.”
+        </PullQuote>
+      </>
+    ),
+  },
+  {
     id: 'problem',
     title: 'Problem',
+    navTitle: 'The problem',
     content: (
       <>
         <Paragraph>
@@ -233,15 +264,46 @@ const SECTIONS = [
     title: 'Design system',
     // The heading, intro and galaxy / Penny block stick together.
     content: ({ heading }) => (
-      <BrandMoments
-        heading={heading}
-        intro={
-          <Paragraph>
-            Katie and I built Cense’s design system in our team’s shared Figma file, so every screen, from the quiz
-            to Ask Penny, pulls from the same colors, type and components.
-          </Paragraph>
-        }
-      />
+      <>
+        <BrandMoments
+          heading={heading}
+          intro={
+            <Paragraph>
+              Katie and I built Cense’s design system in our team’s shared Figma file, so every screen, from the quiz
+              to Ask Penny, pulls from the same colors, type and components.
+            </Paragraph>
+          }
+        />
+        <Media
+          image={`${IMG}/design-system-overview.png`}
+          alt="Cense’s Design System page in Figma: the color system, typography, icons and components, side by side"
+          aspectRatio="1800 / 1162"
+          bordered
+          zoom="Our Design System page in Figma: color, type, icons and components."
+          caption="Our Design System page in Figma: color, type, icons and components. Click to expand."
+        />
+        <Columns
+          items={[
+            {
+              title: 'Color',
+              text: 'We picked colors that fit our galaxy theme with enough range that the app never feels flat, then set opacities for each so every screen stays consistent.',
+            },
+            {
+              title: 'Type',
+              text: 'Three typefaces, each with a job. We chose Unbounded, a thicker, wider face, for numbers, since they’re what most needs to be clear in a finance app.',
+            },
+            {
+              title: 'Components',
+              text: '18 used across our screens, including our own Star and Constellation, each with every state built in.',
+            },
+          ]}
+        />
+        <Callout title="Developer handoff">
+          We met every week to plan what each of us would work on. In our shared Figma file, every screen moved through
+          three pages: one for designs that needed review, one for designs the team approved, and one for screens the
+          developers had put into production. That way, the developers always knew which screens were ready to build.
+        </Callout>
+      </>
     ),
   },
 ]
@@ -267,7 +329,7 @@ function CenseCaseStudy() {
           alt="Cense app on a phone: the first-month screen, two of three stars lit, switching from Card details to Next steps"
         />
       }
-      summary={SUMMARY}
+      summary={SHOW_SUMMARY ? SUMMARY : undefined}
       sections={SECTIONS}
       next={NEXT}
       className={styles.page}
