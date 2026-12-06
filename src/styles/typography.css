@@ -119,7 +119,7 @@
   color: var(--text-primary);
 }
 
-/* Only on plain white — never on the footer film or tissue. */
+/* Secondary text: on white or the tint. */
 .text-secondary {
   color: var(--text-secondary);
 }

@@ -1,96 +1,126 @@
-import { useEffect, useRef } from 'react'
-import { initConfettiFooter } from '../lib/confettiFooter'
-import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../data/contact'
-import RhinestoneGif from './RhinestoneGif'
+import { useEffect, useRef, useState } from 'react'
+import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL, RESUME_PDF_URL } from '../data/contact'
 import styles from './Footer.module.css'
-const YEAR = new Date().getFullYear()
-const PHONE_QUERY = '(max-width: 767.98px)'
 
-// Figma "Footer" (504:190): a frosted film bar over tissue paper. The tissue
-// is drawn by confettiFooter.js (reacts to cursor, touch and tilt; respects
-// prefers-reduced-motion). Text on the film is always #141414.
+const YEAR = new Date().getFullYear()
+const COPIED_MS = 2000
+
+// The cats (trimmed from the 1000px PNGs, 2× their largest size on screen).
+const CAT_LOAF = '/assets/images/cat-loaf.webp' // 488 × 300
+const CAT_SITTING = '/assets/images/cat-sitting.webp' // 906 × 834
+// A 1px transparent GIF: what phones get instead of the big cat, so they
+// never download it.
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+const LINKS = [
+  { label: 'Email', href: `mailto:${EMAIL}?subject=Hi%20Niki`, email: true },
+  { label: 'Resume', href: RESUME_PDF_URL, newTab: true },
+  { label: 'LinkedIn', href: LINKEDIN_URL, newTab: true },
+  { label: 'Instagram', href: INSTAGRAM_URL, newTab: true },
+]
+
+// Site footer: a white strip where a loaf cat naps on the top edge of the
+// Sky (tint) footer, then "Say hi" with four link rows, a big sitting cat on
+// the right (tablet and up), and the sign-off. Both cats are decorative.
+// Email also copies the address (for anyone without a mail app) and says so;
+// the address itself is never shown.
 function Footer() {
   const footerRef = useRef(null)
-  const filmRef = useRef(null)
-  const bottomRef = useRef(null)
+  const [copied, setCopied] = useState(false)
+  const copiedTimer = useRef(0)
 
+  // The loaf fades in and settles 6px the first time the footer comes into
+  // view. Only hidden once this runs, and not at all with reduced motion.
   useEffect(() => {
-    const root = footerRef.current
-    const isPhone = () => window.matchMedia(PHONE_QUERY).matches
-    const rel = (el) => {
-      const base = root.getBoundingClientRect()
-      const r = el.getBoundingClientRect()
-      return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }
-    }
-    // On phones, tissue may sit softly behind the frosted card, but never
-    // directly behind the "Say hi!" GIF, the link text or the pill text.
-    // Desktop keeps its original free placement.
-    const avoid = () => {
-      if (!isPhone()) return []
-      const film = filmRef.current
-      return [film.querySelector('img'), film.querySelector('ul'), ...bottomRef.current.children].map(rel)
-    }
-    const confetti = initConfettiFooter(root, { avoid, count: () => (isPhone() ? 22 : null) })
-    if (import.meta.env.DEV) root.__confetti = confetti // for checking in dev tools
-
-    // Re-spread whenever anything inside changes size: the GIF loading, web
-    // fonts swapping in, or the layout switching between desktop and mobile.
-    // (The footer's own size changes are handled inside the script.)
-    let frame = 0
-    const refresh = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => confetti.refresh())
-    }
-    const ro = new ResizeObserver(refresh)
-    ;[filmRef.current, bottomRef.current, filmRef.current.querySelector('ul')].forEach((el) => ro.observe(el))
-    const gif = filmRef.current.querySelector('img')
-    gif.addEventListener('load', refresh)
-    document.fonts?.ready.then(refresh)
-
+    const footer = footerRef.current
+    if (!footer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    footer.dataset.loaf = 'waiting'
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        footer.dataset.loaf = 'in'
+        io.disconnect()
+      },
+      { threshold: 0.2 },
+    )
+    io.observe(footer)
     return () => {
-      cancelAnimationFrame(frame)
-      ro.disconnect()
-      gif.removeEventListener('load', refresh)
-      confetti.destroy()
+      io.disconnect()
+      delete footer.dataset.loaf
     }
   }, [])
 
+  useEffect(() => () => clearTimeout(copiedTimer.current), [])
+
+  // Lets the mailto: link open as usual, and copies the address too.
+  const copyEmail = () => {
+    navigator.clipboard
+      ?.writeText(EMAIL)
+      .then(() => {
+        setCopied(true)
+        clearTimeout(copiedTimer.current)
+        copiedTimer.current = setTimeout(() => setCopied(false), COPIED_MS)
+      })
+      .catch(() => {})
+  }
+
   return (
     <footer ref={footerRef} className={styles.footer}>
-      <div ref={filmRef} className={styles.film}>
-        <RhinestoneGif
-          gif="/assets/say-hi-once.gif"
-          final="/assets/say-hi-final.png"
-          alt="Say hi!"
-          width="214"
-          height="110"
-          className={styles.sayHi}
-        />
+      <div className={styles.sky}>
+        <div className={`container ${styles.inner}`}>
+          <img
+            src={CAT_LOAF}
+            alt=""
+            aria-hidden="true"
+            width="488"
+            height="300"
+            loading="lazy"
+            decoding="async"
+            className={styles.loaf}
+          />
 
-        <nav aria-label="Footer" className={styles.nav}>
-          <ul className={`${styles.links} t-ui`}>
-            <li>
-              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-                LinkedIn
-                <span className="visually-hidden"> (opens in a new tab)</span>
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${EMAIL}`}>Email</a>
-            </li>
-            <li>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-                Instagram
-                <span className="visually-hidden"> (opens in a new tab)</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
+          <div className={styles.main}>
+            <div className={styles.say}>
+              <h2 className={styles.heading}>Say hi</h2>
+              <nav aria-label="Footer">
+                <ul className={styles.links}>
+                  {LINKS.map(({ label, href, newTab, email }) => (
+                    <li key={label} className={styles.item}>
+                      <a
+                        href={href}
+                        className={styles.row}
+                        onClick={email ? copyEmail : undefined}
+                        {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      >
+                        <span className={styles.word}>{label}</span>
+                        {newTab && <span className="visually-hidden"> (opens in a new tab)</span>}
+                        <span className={styles.arrow} aria-hidden="true">
+                          ↗
+                        </span>
+                      </a>
+                      {email && (
+                        <span role="status" aria-live="polite" className={styles.copied}>
+                          {copied ? 'Email copied' : ''}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
 
-      <div ref={bottomRef} className={`${styles.bottom} t-body-sm`}>
-        <p className={styles.pill}>© {YEAR} Niki Taradash</p>
-        <p className={styles.pill}>Made with love and lots of matcha!</p>
+            {/* Tablet and up only; phones get the blank GIF instead. */}
+            <picture className={styles.sitting}>
+              <source media="(min-width: 768px)" srcSet={CAT_SITTING} width="906" height="834" />
+              <img src={BLANK} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+
+          <div className={styles.signoff}>
+            <p>© {YEAR} Niki Taradash</p>
+            <p>Made with love and lots of matcha</p>
+          </div>
+        </div>
       </div>
     </footer>
   )

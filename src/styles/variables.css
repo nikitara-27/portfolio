@@ -6,35 +6,30 @@
 :root {
   /* Base — backgrounds + borders */
   --bg-paper: #ffffff; /* page background */
-  --bg-surface: #f5f5f3; /* cards, panels, film backing */
+  --bg-surface: #f5f5f3; /* cards, panels */
   --bg-placeholder: #f2f2f0; /* image slots before real images */
   --bg-highlight: #fff4c7; /* section number pills, toasts */
   --border-line: #e8e8e6; /* dividers, card + tag outlines */
   --border-image: #d9d9d6; /* 1px outline around project card covers */
 
-  /* Text — black on white; never grey on the footer film */
-  --text-primary: #141414; /* all headings + body; required on the footer film */
-  --text-secondary: #5c5c5c; /* captions, meta, labels — plain white areas only */
+  /* Text — near-black; grey for secondary text on white or the tint */
+  --text-primary: #141414; /* all headings + body */
+  --text-secondary: #5c5c5c; /* captions, meta, labels (5.6:1 on the tint) */
 
   /* One accent, one tint. Accent: links, arrows, section numbers, pull
      quotes, the active-nav dot, focus outlines, footer link hover (6.5:1 on
-     white, 5.6:1 on the tint). Tint: the case study summary strip and very
-     light hover backgrounds only; never text. */
+     white, 5.6:1 on the tint). Tint: the footer, the case study summary
+     strip and very light hover backgrounds; never text. */
   --accent: #4b4fc4; /* Blueberry */
   --tint: #e3eefb; /* Sky */
+  --tint-line: #c9d6ea; /* hairlines on the tint (footer rows) */
 
   /* Cursor star (from the favicon files, per CLAUDE.md) */
   --cursor-star: #ecd666;
 
-  /* Frosted film in the footer */
-  --film-bg: rgba(255, 255, 255, 0.6);
-  --film-bg-strong: rgba(255, 255, 255, 0.7);
-  --film-border: rgba(255, 255, 255, 0.7);
-
   /* Radii (Figma radius/…) */
   --radius-pill: 999px;
-  --radius: 6px; /* every image, card and box (not buttons or the footer film) */
-  --radius-film: 24px; /* footer film bar */
+  --radius: 6px; /* every image, card and box (not buttons) */
 
   /* Layout — desktop frames are 1728 wide with 120px side margins (1488
      content). Built fluid: margins shrink with the viewport, content caps. */
