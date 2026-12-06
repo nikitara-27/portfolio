@@ -12,7 +12,17 @@ const TITLES = {
   '/work/homeward': `Homeward case study — ${SITE}`,
   '/work/bostonhacks': `BostonHacks case study — ${SITE}`,
   '/work/immigrationenforcementreporter': `Immigration Enforcement Reporter case study — ${SITE}`,
+  '/work/cense': `Cense · ${SITE}`,
 }
+
+// Meta descriptions for pages that have their own; every other page keeps
+// the site-wide one from index.html.
+const DESCRIPTIONS = {
+  '/work/cense':
+    'How Niki Taradash built the design system for Cense, a live web app that guides students to their first credit card.',
+}
+const metaDescription = document.querySelector('meta[name="description"]')
+const SITE_DESCRIPTION = metaDescription?.getAttribute('content') ?? ''
 
 // Sets the page title on every route change and, after client-side
 // navigation (not the first load), moves focus to the new page's <main> so
@@ -24,6 +34,7 @@ function RouteFocus() {
 
   useEffect(() => {
     document.title = TITLES[pathname] ?? SITE
+    metaDescription?.setAttribute('content', DESCRIPTIONS[pathname] ?? SITE_DESCRIPTION)
     if (firstRender.current) {
       firstRender.current = false
       return

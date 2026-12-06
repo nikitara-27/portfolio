@@ -280,6 +280,13 @@
   object-fit: cover;
 }
 
+/* An element cover (the Cense hero) fills the same frame. */
+.nextCoverFill {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
 .nextText {
   display: flex;
   flex: 1 1 0;

@@ -12,7 +12,7 @@ import ig3 from '../assets/images/bhacks-ig-3.jpeg'
 import ig4 from '../assets/images/bhacks-ig-4.jpeg'
 import ig5 from '../assets/images/bhacks-ig-5.jpeg'
 import ig6 from '../assets/images/bhacks-ig-6.jpeg'
-import homewardMockup from '../assets/images/homeward-mockup.jpg'
+import { nextProject } from '../config/nextProjects'
 
 // Existing BostonHacks copy and media, arranged in the case study template's
 // section order (Context, My role, Process, Final product, Reflection).
@@ -181,13 +181,6 @@ const SECTIONS = [
   },
 ]
 
-const NEXT = {
-  href: '/work/homeward',
-  title: 'Homeward Scoring Platform',
-  shortDescription: 'Urban planning game tool',
-  description: 'Turned a board game’s clunky Excel scoring sheet into a friendly tablet tool for players of every background.',
-  image: homewardMockup,
-}
 
 function BostonHacksCaseStudy() {
   return (
@@ -197,7 +190,7 @@ function BostonHacksCaseStudy() {
       meta={META}
       hero={{ src: heroImage, alt: 'BostonHacks 2025 brand direction shown on a laptop screen' }}
       sections={SECTIONS}
-      next={NEXT}
+      next={nextProject('/work/bostonhacks')}
     />
   )
 }

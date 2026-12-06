@@ -4,7 +4,7 @@ import heroImage from '../assets/images/luce-mockup.jpg'
 import auditSnippetImage from '../assets/images/luce-audit-snippet.png'
 import aboutBeforeImage from '../assets/images/luce-about-before.png'
 import aboutAfterImage from '../assets/images/luce-about-after.png'
-import bhacksMockup from '../assets/images/bhacks-mockup.jpg'
+import { nextProject } from '../config/nextProjects'
 
 // Existing copy and media, arranged in the case study template's section
 // order. The project is still in progress, so the last two sections are
@@ -146,13 +146,6 @@ const SECTIONS = [
   },
 ]
 
-const NEXT = {
-  href: '/work/bostonhacks',
-  title: 'BostonHacks 2025',
-  shortDescription: 'Hackathon brand identity',
-  description: 'Art directed a Frutiger Aero–inspired identity for BU’s largest student-run hackathon, across social, web and merch.',
-  image: bhacksMockup,
-}
 
 function ImmigrationEnforcementReporterCaseStudy() {
   return (
@@ -162,7 +155,7 @@ function ImmigrationEnforcementReporterCaseStudy() {
       meta={META}
       hero={{ src: heroImage, alt: 'Immigration Enforcement Reporter mapping tool shown on a desktop monitor' }}
       sections={SECTIONS}
-      next={NEXT}
+      next={nextProject('/work/immigrationenforcementreporter')}
     />
   )
 }

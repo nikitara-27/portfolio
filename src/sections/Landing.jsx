@@ -9,7 +9,7 @@ import bendiLogo from '../assets/images/logos/bendi-logo.png'
 import buSparkLogo from '../assets/images/logos/bu-spark.png'
 import figmaLogo from '../assets/images/logos/figma.png'
 import bostonHacksLogo from '../assets/images/logos/bostonhacks-white.png'
-import { isHiddenPath, SHOW_BENDI_CASE_STUDY } from '../config/hidden'
+import { CENSE_PATH, isHiddenPath, SHOW_BENDI_CASE_STUDY } from '../config/hidden'
 import { CASE_STUDIES_ID } from '../hooks/useWorkLinkHandler'
 import styles from './Landing.module.css'
 
@@ -25,9 +25,9 @@ const PROJECTS = [
     title: 'Cense',
     description: 'Built the design system for a live web app that guides students to their first credit card.',
     meta: 'Product design · Design system · 2026',
-    // Stays "Coming soon" (not a link) until the case study launches, even
-    // on localhost where /work/cense is reachable directly.
-    comingSoon: true,
+    href: CENSE_PATH,
+    // The animated, cursor-reactive hero. Clicks anywhere on it open the case
+    // study (it only listens for pointer movement).
     cover: (
       <CenseHero fill alt="Cense app on a phone: the first-month screen, two of three stars lit, switching from Card details to Next steps" />
     ),

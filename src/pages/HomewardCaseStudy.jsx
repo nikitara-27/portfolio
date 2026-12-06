@@ -1,7 +1,7 @@
 import CaseStudyPage from '../components/caseStudy/CaseStudyPage'
 import { HowMightWe, Media, MediaPair, Paragraph, Phases, Reflection, TagList } from '../components/caseStudy/blocks'
 import heroImage from '../assets/images/homeward-mockup-2.jpg'
-import luceMockup from '../assets/images/luce-mockup.jpg'
+import { nextProject } from '../config/nextProjects'
 
 // Copy and structure from the Figma "Case study Homeward" frame (612:10279).
 // The phase artifacts have no images yet, so they show the placeholder.
@@ -126,13 +126,6 @@ const SECTIONS = [
   },
 ]
 
-const NEXT = {
-  href: '/work/immigrationenforcementreporter',
-  title: 'Immigration Enforcement Reporter',
-  shortDescription: 'Civic map UX audit',
-  description: 'Audited a civic mapping tool and rewrote its About section to close a trust gap.',
-  image: luceMockup,
-}
 
 function HomewardCaseStudy() {
   return (
@@ -142,7 +135,7 @@ function HomewardCaseStudy() {
       meta={META}
       hero={{ src: heroImage, alt: 'Homeward’s scoring tool shown on a tablet' }}
       sections={SECTIONS}
-      next={NEXT}
+      next={nextProject('/work/homeward')}
     />
   )
 }

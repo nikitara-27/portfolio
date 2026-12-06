@@ -16,8 +16,9 @@ import BrandMoments from '../components/cense/BrandMoments'
 import { DemoPhoneNote } from '../components/cense/DemoPhone'
 import FlowPhone from '../components/cense/FlowPhone'
 import TabbedPhone from '../components/cense/TabbedPhone'
-import luceMockup from '../assets/images/luce-mockup.jpg'
 import styles from './CenseCaseStudy.module.css'
+import { nextProject } from '../config/nextProjects'
+import { CENSE_PATH } from '../config/hidden'
 
 // Figma "Case study — Cense" (658:2319): 01 Impact through 05 Design system.
 // "The system in use" and "Reflection" are hidden in Figma for now; add them
@@ -308,13 +309,6 @@ const SECTIONS = [
   },
 ]
 
-const NEXT = {
-  href: '/work/immigrationenforcementreporter',
-  title: 'Immigration Enforcement Reporter',
-  shortDescription: 'Civic map UX audit',
-  description: 'Audited a civic mapping tool and rewrote its About section to close a trust gap.',
-  image: luceMockup,
-}
 
 function CenseCaseStudy() {
   return (
@@ -331,7 +325,7 @@ function CenseCaseStudy() {
       }
       summary={SHOW_SUMMARY ? SUMMARY : undefined}
       sections={SECTIONS}
-      next={NEXT}
+      next={nextProject(CENSE_PATH)}
       className={styles.page}
     />
   )

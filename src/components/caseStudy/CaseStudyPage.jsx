@@ -4,6 +4,7 @@ import Footer from '../Footer'
 import { getLenis } from '../../lib/lenis'
 import { usePageCursor } from '../../hooks/usePageCursor'
 import { isHiddenPath } from '../../config/hidden'
+import { CASE_STUDIES_ID, useWorkLinkHandler } from '../../hooks/useWorkLinkHandler'
 import styles from './CaseStudyPage.module.css'
 
 // Figma "Case study template — FINAL" (530:297): header (back link, label,
@@ -21,7 +22,8 @@ import styles from './CaseStudyPage.module.css'
 // metaFit: lay the meta row out at natural widths (one line on desktop)
 //   instead of equal columns; for rows with long values.
 // className: extra class on <main> for page-specific styles.
-// next: { href, title, description, shortDescription, image, imageAlt, thumbnail? }
+// next: { href, title, description, shortDescription, image, imageAlt, thumbnail?, cover? }
+//   cover: an element shown instead of the image (e.g. the animated Cense hero).
 //   shortDescription: 2–4 words shown in place of the title on phones.
 //   thumbnail: optional separate image for the phone card; falls back to image.
 // cursor: 'dot' (default for every case study) or 'star'.
@@ -41,6 +43,7 @@ function CaseStudyPage({
   usePageCursor(cursor)
   const activeId = useActiveSection(sections)
   const listRef = useRef(null)
+  const handleWorkClick = useWorkLinkHandler()
   const atEnd = useContentsRow(listRef, activeId)
 
   const goTo = (e, id) => {
@@ -59,7 +62,8 @@ function CaseStudyPage({
     <>
       <main id="main" tabIndex={-1} className={className}>
         <header className={`container ${styles.header}`}>
-          <Link to="/" className={`${styles.back} t-body-sm`}>
+          {/* Back to the landing page's case studies, like the nav link. */}
+          <Link to={`/#${CASE_STUDIES_ID}`} className={`${styles.back} t-body-sm`} onClick={handleWorkClick}>
             ← All work
           </Link>
           <p className={`${styles.label} t-label`}>
@@ -161,7 +165,9 @@ function CaseStudyPage({
               {/* Plain pass-through on desktop; on phones a 112 × 80 frame that
                   shows the whole image (next.thumbnail if given). */}
               <span className={styles.nextThumb}>
-                {next.image ? (
+                {next.cover ? (
+                  <span className={`${styles.nextCover} ${styles.nextCoverFill}`}>{next.cover}</span>
+                ) : next.image ? (
                   <picture>
                     {next.thumbnail && <source media="(max-width: 767.98px)" srcSet={next.thumbnail} />}
                     <img src={next.image} alt="" className={styles.nextCover} loading="lazy" />
