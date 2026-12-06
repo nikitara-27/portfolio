@@ -8,8 +8,8 @@ const COPIED_MS = 2000
 // The cats (trimmed from the 1000px PNGs, 2× their largest size on screen).
 const CAT_LOAF = '/assets/images/cat-loaf.webp' // 488 × 300
 const CAT_SITTING = '/assets/images/cat-sitting.webp' // 906 × 834
-// A 1px transparent GIF: what phones get instead of the big cat, so they
-// never download it.
+// A 1px transparent GIF: what screens under 1024px get instead of the
+// sitting cat, so they never download it.
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 const LINKS = [
@@ -20,8 +20,8 @@ const LINKS = [
 ]
 
 // Site footer: a white strip where a loaf cat naps on the top edge of the
-// Sky (tint) footer, then "Say hi" with four link rows, a big sitting cat on
-// the right (tablet and up), and the sign-off. Both cats are decorative.
+// Sky (tint) footer, then "Say hi" with four link rows, a sitting cat on
+// the right (1024px and up), and the sign-off. Both cats are decorative.
 // Email also copies the address (for anyone without a mail app) and says so;
 // the address itself is never shown.
 function Footer() {
@@ -109,9 +109,9 @@ function Footer() {
               </nav>
             </div>
 
-            {/* Tablet and up only; phones get the blank GIF instead. */}
+            {/* 1024px and up only; smaller screens get the blank GIF instead. */}
             <picture className={styles.sitting}>
-              <source media="(min-width: 768px)" srcSet={CAT_SITTING} width="906" height="834" />
+              <source media="(min-width: 1024px)" srcSet={CAT_SITTING} width="906" height="834" />
               <img src={BLANK} alt="" aria-hidden="true" width="906" height="834" loading="lazy" decoding="async" />
             </picture>
           </div>

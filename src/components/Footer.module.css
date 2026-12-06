@@ -1,9 +1,12 @@
 /* Site footer: a white strip (the loaf cat naps on its lower edge), then
-   the Sky footer: "Say hi" + link rows on the left, the big sitting cat on
-   the right (tablet and up), and the sign-off. */
+   the Sky footer: "Say hi" + link rows on the left, the sitting cat on the
+   right (1024px and up), and the sign-off. */
 .footer {
-  --strip: 112px;
-  --overlap: 20px; /* how far the loaf cat reaches down into the Sky area */
+  --loaf-h: 110px;
+  --overlap: 14px; /* how far the loaf cat reaches down into the Sky area */
+  /* The strip fits the part of the loaf above the Sky edge + 12px of air,
+     so the cat never pokes out of the footer. */
+  --strip: calc(var(--loaf-h) - var(--overlap) + 12px);
 
   padding-top: var(--strip);
   background: var(--bg-paper);
@@ -16,7 +19,7 @@
 
 .inner {
   position: relative;
-  padding-top: 72px;
+  padding-top: 56px;
   padding-bottom: 32px;
 }
 
@@ -27,7 +30,7 @@
   left: calc(var(--page-margin) + 300px);
   width: auto; /* height only, so it can't stretch */
   max-width: none;
-  height: 150px;
+  height: var(--loaf-h);
   aspect-ratio: 488 / 300;
   pointer-events: none;
 }
@@ -55,16 +58,16 @@
 .say {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 560px;
+  max-width: 480px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 
 .heading {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 64px;
+  font-size: 40px;
   font-weight: var(--weight-semibold);
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -91,14 +94,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 56px;
+  min-height: 44px;
   color: var(--text-primary);
   text-decoration: none;
 }
 
 .word {
   font-family: var(--font-sans);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: var(--weight-medium);
   line-height: 1.3;
   transition: color 150ms ease-out;
@@ -107,7 +110,7 @@
 .arrow {
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1;
   transition: transform 150ms ease-out;
 }
@@ -150,7 +153,7 @@
   display: block;
   width: auto;
   max-width: none;
-  height: 420px;
+  height: 240px;
   aspect-ratio: 906 / 834;
 }
 
@@ -159,7 +162,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 24px;
-  margin-top: 64px;
+  margin-top: 32px;
   padding-top: 20px;
   border-top: 1px solid var(--tint-line);
   color: var(--text-secondary);
@@ -179,58 +182,40 @@
   }
 }
 
-/* Tablet: same layout, smaller sitting cat. */
+/* Below 1024px: no sitting cat (and no download of it, see Footer.jsx). */
 @media (max-width: 1023.98px) {
-  .sitting img {
-    height: 280px;
+  .sitting {
+    display: none;
   }
 }
 
-/* Phones: no sitting cat (and no download of it); the loaf naps on the
-   right; heading, full-width rows, sign-off on two lines. */
+/* Phones: a smaller loaf napping on the right; smaller heading, sign-off
+   on two lines. */
 @media (max-width: 767.98px) {
   .footer {
-    --strip: 96px;
-    --overlap: 18px;
+    --loaf-h: 90px;
+    --overlap: 14px;
   }
 
   .inner {
-    padding-top: 48px;
-    padding-bottom: 28px;
+    padding-top: 40px;
+    padding-bottom: 24px;
   }
 
   .loaf {
     left: auto;
     right: calc(var(--page-margin) + 8px);
-    height: 105px;
   }
 
   .main {
     display: block;
   }
 
-  .say {
-    max-width: none;
-  }
-
-  .say {
-    gap: 24px;
-  }
-
   .heading {
-    font-size: 44px;
-  }
-
-  .word {
-    font-size: 20px;
-  }
-
-  .sitting {
-    display: none;
+    font-size: 32px;
   }
 
   .signoff {
     flex-direction: column;
-    margin-top: 48px;
   }
 }
