@@ -43,15 +43,88 @@ export function Callout({ title, children }) {
 
 // Large accent numbers in open columns (an Impact row): each a value and a
 // short grey line under a hairline. Stacks on phones.
-export function BigStats({ items }) {
+// countUp: the first time the row is ~40% in view, numeric values ("100%",
+// "18") count up from 0 together (COUNT_MS, ease-out) and word values
+// ("Live") fade in and rise as the counts finish. The final values are always
+// in the HTML (a visually hidden copy for screen readers; the counting copy
+// is aria-hidden), each number's box is sized by an invisible copy of its
+// final value so nothing shifts, and reduced motion shows the final values.
+const COUNT_MS = 1200
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
+
+export function BigStats({ items, countUp = false }) {
+  const listRef = useRef(null)
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!countUp || !list || window.matchMedia(PREFERS_REDUCED_MOTION).matches) return undefined
+    const counters = [...list.querySelectorAll('[data-count]')]
+    const words = [...list.querySelectorAll('[data-appear]')]
+    const show = (p) => {
+      counters.forEach((el) => {
+        el.textContent = `${Math.round(Number(el.dataset.count) * p)}${el.dataset.suffix}`
+      })
+    }
+    show(0)
+    words.forEach((el) => el.setAttribute('data-appear', 'hidden'))
+
+    let frame = 0
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        io.disconnect()
+        const start = performance.now()
+        let wordsShown = false
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / COUNT_MS)
+          const p = easeOutCubic(t)
+          show(p)
+          // Words appear as soon as the numbers read their final values (the
+          // ease-out reaches them a little before the time is up).
+          if (!wordsShown && (p >= 0.995 || t === 1)) {
+            wordsShown = true
+            words.forEach((el) => el.setAttribute('data-appear', 'shown'))
+          }
+          if (t < 1) frame = requestAnimationFrame(step)
+        }
+        frame = requestAnimationFrame(step)
+      },
+      { threshold: 0.4 },
+    )
+    io.observe(list)
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(frame)
+      show(1)
+      words.forEach((el) => el.setAttribute('data-appear', ''))
+    }
+  }, [countUp])
+
   return (
-    <ul className={styles.bigStats}>
-      {items.map(({ value, text }) => (
-        <li key={value} className={styles.bigStat}>
-          <p className={styles.bigStatValue}>{value}</p>
-          <p className={`${styles.bigStatText} t-body-sm`}>{text}</p>
-        </li>
-      ))}
+    <ul ref={listRef} className={styles.bigStats}>
+      {items.map(({ value, text }) => {
+        const number = /^(\d+)(.*)$/.exec(value)
+        return (
+          <li key={value} className={styles.bigStat}>
+            <p className={styles.bigStatValue}>
+              <span className="visually-hidden">{value}</span>
+              <span className={styles.bigStatFigure} aria-hidden="true">
+                <span className={styles.bigStatSizer}>{value}</span>
+                {number ? (
+                  <span data-count={number[1]} data-suffix={number[2]}>
+                    {value}
+                  </span>
+                ) : (
+                  <span className={styles.bigStatWord} data-appear="">
+                    {value}
+                  </span>
+                )}
+              </span>
+            </p>
+            <p className={`${styles.bigStatText} t-body-sm`}>{text}</p>
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -1,4 +1,8 @@
 import CaseStudyPage from '../components/caseStudy/CaseStudyPage'
+import pageStyles from '../components/caseStudy/CaseStudyPage.module.css'
+import blockStyles from '../components/caseStudy/blocks.module.css'
+import censeStyles from '../components/cense/cense.module.css'
+import { useReveal } from '../hooks/useReveal'
 import CenseHero from '../components/CenseHero'
 import {
   BeforeAfter,
@@ -92,6 +96,7 @@ const SECTIONS = [
           card match.
         </Paragraph>
         <BigStats
+          countUp
           items={[
             { value: '100%', text: 'of testers got a personalized match' },
             { value: '18', text: 'components used across our screens, each with documented states' },
@@ -310,7 +315,30 @@ const SECTIONS = [
 ]
 
 
+// Scroll reveal (useReveal): the case study column's text, quotes, rows and
+// images. Not the header or hero (on screen at once), the sticky journey and
+// galaxy / Penny scenes, or the autoplay phones: they have their own motion.
+const b = (name) => `.${blockStyles[name]}`
+const REVEAL = {
+  root: `.${pageStyles.column}`,
+  blocks: [
+    `.${pageStyles.sectionHeading}`,
+    b('paragraph'),
+    b('pullQuote'),
+    b('hmw'),
+    b('callout'),
+    b('media'),
+    b('reflectionRow'),
+    `${b('journeyFigure')} > figcaption`,
+    `${b('baItem')}:not(:has([data-demo]))`,
+    `.${styles.decisionLabel}`,
+  ].join(', '),
+  groups: [b('columns'), b('bigStats')].join(', '),
+  exclude: [b('journeyTrack'), b('journeyRowWrap'), `.${censeStyles.brandScroll}`, `.${censeStyles.brandStack}`, '[data-demo]'].join(', '),
+}
+
 function CenseCaseStudy() {
+  useReveal(REVEAL)
   return (
     <CaseStudyPage
       label="Cense"
