@@ -44,38 +44,42 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* Cursor: the yellow favicon star by default, no trail; a few pages switch to
-   a dot (below). Only for precise pointers — touch devices never see a custom
-   cursor and keep their normal behavior. Text fields keep the I-beam. */
+/* Cursor: a Blueberry dot with a 2px white ring (visible on blue and dark
+   areas), a bigger one over anything clickable. Pure CSS: no lag, no trail.
+   Only for precise pointers; touch devices keep their normal behavior.
+   Components with their own clickable elements use var(--cursor-pointer). */
+:root {
+  --cursor-default: auto;
+  --cursor-pointer: pointer;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  html {
-    cursor: url('/cursor-star.svg') 13 12, auto;
+  :root {
+    /* 14 × 14, hotspot in the centre */
+    --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='6' fill='%234B4FC4' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 7 7, auto;
+    /* 20 × 20, hotspot in the centre */
+    --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%234B4FC4' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 10 10, pointer;
   }
 
-  a,
+  html {
+    cursor: var(--cursor-default);
+  }
+
+  a[href],
   button,
   summary,
   label,
   select,
-  [role='button'] {
-    cursor: url('/cursor-star.svg') 13 12, pointer;
+  [role='button'],
+  input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio']) {
+    cursor: var(--cursor-pointer);
   }
 
-  /* Pages that opt in with usePageCursor('dot') (case studies, Resume) get a
-     small #141414 dot instead, hotspot in the centre. */
-  html[data-cursor='dot'] {
-    cursor: url('/cursor-dot.svg') 5 5, auto;
-  }
-
-  /* Over text: the browser's own cursor (I-beam over the words), so text is
-     easy to select and copy. */
-  html[data-cursor='dot'] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, figcaption, blockquote) {
-    cursor: auto;
-  }
-
-  /* Over links and buttons the dot grows (16px) to show they're clickable. */
-  html[data-cursor='dot'] :is(a, button, summary, label, select, [role='button']) {
-    cursor: url('/cursor-dot-hover.svg') 8 8, pointer;
+  /* Text fields keep the I-beam. */
+  input:not([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range']),
+  textarea,
+  [contenteditable='true'] {
+    cursor: text;
   }
 }
 

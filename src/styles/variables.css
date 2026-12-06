@@ -24,9 +24,6 @@
   --tint: #e3eefb; /* Sky */
   --tint-line: #c9d6ea; /* hairlines on the tint (footer rows) */
 
-  /* Cursor star (from the favicon files, per CLAUDE.md) */
-  --cursor-star: #ecd666;
-
   /* Radii (Figma radius/…) */
   --radius-pill: 999px;
   --radius: 6px; /* every image, card and box (not buttons) */

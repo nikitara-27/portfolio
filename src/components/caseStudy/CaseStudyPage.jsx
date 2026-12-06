@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from '../Footer'
 import { getLenis } from '../../lib/lenis'
-import { usePageCursor } from '../../hooks/usePageCursor'
 import { isHiddenPath } from '../../config/hidden'
 import { CASE_STUDIES_ID, useWorkLinkHandler } from '../../hooks/useWorkLinkHandler'
 import styles from './CaseStudyPage.module.css'
@@ -26,7 +25,6 @@ import styles from './CaseStudyPage.module.css'
 //   cover: an element shown instead of the image (e.g. the animated Cense hero).
 //   shortDescription: 2–4 words shown in place of the title on phones.
 //   thumbnail: optional separate image for the phone card; falls back to image.
-// cursor: 'dot' (default for every case study) or 'star'.
 function CaseStudyPage({
   label,
   title,
@@ -38,9 +36,7 @@ function CaseStudyPage({
   sections,
   next,
   className,
-  cursor = 'dot',
 }) {
-  usePageCursor(cursor)
   const activeId = useActiveSection(sections)
   const listRef = useRef(null)
   const handleWorkClick = useWorkLinkHandler()

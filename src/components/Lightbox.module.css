@@ -99,7 +99,7 @@
   font-family: var(--font-sans);
   font-size: 22px;
   line-height: 1;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .close {

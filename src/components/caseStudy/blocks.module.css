@@ -513,12 +513,12 @@
   color: var(--text-primary);
   font: inherit;
   font-size: var(--type-body-size);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .journeyButton:disabled {
   color: #b8b8b5;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .journeyButton:focus-visible {
@@ -538,7 +538,7 @@
   background: none;
   font: inherit;
   text-align: inherit;
-  cursor: zoom-in;
+  cursor: var(--cursor-pointer);
 }
 
 .zoom:focus-visible {

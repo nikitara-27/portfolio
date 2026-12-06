@@ -122,7 +122,7 @@
 .control:disabled {
   background: var(--bg-surface);
   color: var(--text-primary);
-  cursor: inherit; /* plain star, not the link-style pointer */
+  cursor: var(--cursor-default); /* the plain dot, not the clickable one */
 }
 
 /* Side-scrolling track: 400px panels, 32px apart. */
