@@ -19,7 +19,7 @@
 
 .inner {
   position: relative;
-  padding-top: 40px;
+  padding-top: 20px;
 }
 
 /* Lies on the Sky area's top edge, about 300px in from the left margin. */
@@ -47,12 +47,14 @@
 }
 
 /* One row: "Say hi" + links on the left, the sitting cat on the right,
-   resting on the sign-off hairline. */
+   centred with each other; 40px between the cat's sticker edge and the
+   sign-off hairline. */
 .main {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
+  padding-bottom: 40px;
 }
 
 .say {
