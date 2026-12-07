@@ -20,7 +20,7 @@ const LINKS = [
 ]
 
 // Site footer: a white strip where a loaf cat naps on the top edge of the
-// Sky (tint) footer, then "Say hi" with four link rows, a sitting cat on
+// Sky (tint) footer, then "Say hi" over one row of links, a sitting cat on
 // the right (1024px and up), and the sign-off. Both cats are decorative.
 // Email also copies the address (for anyone without a mail app) and says so;
 // the address itself is never shown.
@@ -81,28 +81,28 @@ function Footer() {
 
           <div className={styles.main}>
             <div className={styles.say}>
-              <h2 className={styles.heading}>Say hi</h2>
+              <div className={styles.headingRow}>
+                <h2 className={styles.heading}>Say hi</h2>
+                <span role="status" aria-live="polite" className={styles.copied}>
+                  {copied ? 'Email copied' : ''}
+                </span>
+              </div>
               <nav aria-label="Footer">
                 <ul className={styles.links}>
                   {LINKS.map(({ label, href, newTab, email }) => (
-                    <li key={label} className={styles.item}>
+                    <li key={label}>
                       <a
                         href={href}
                         className={styles.row}
                         onClick={email ? copyEmail : undefined}
                         {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       >
-                        <span className={styles.word}>{label}</span>
+                        {label}
                         {newTab && <span className="visually-hidden"> (opens in a new tab)</span>}
                         <span className={styles.arrow} aria-hidden="true">
                           ↗
                         </span>
                       </a>
-                      {email && (
-                        <span role="status" aria-live="polite" className={styles.copied}>
-                          {copied ? 'Email copied' : ''}
-                        </span>
-                      )}
                     </li>
                   ))}
                 </ul>

@@ -1,12 +1,12 @@
 /* Site footer: a white strip (the loaf cat naps on its lower edge), then
-   the Sky footer: "Say hi" + link rows on the left, the sitting cat on the
-   right (1024px and up), and the sign-off. */
+   the compact Sky footer: "Say hi" over one row of links on the left, the
+   sitting cat on the right (1024px and up), and the sign-off row. */
 .footer {
-  --loaf-h: 110px;
-  --overlap: 24px; /* how far the loaf cat reaches down into the Sky area */
-  /* The strip fits the part of the loaf above the Sky edge + 12px of air,
+  --loaf-h: 80px;
+  --overlap: 12px; /* how far the loaf cat reaches down into the Sky area */
+  /* The strip is exactly the part of the loaf above the Sky edge + 8px,
      so the cat never pokes out of the footer. */
-  --strip: calc(var(--loaf-h) - var(--overlap) + 12px);
+  --strip: calc(var(--loaf-h) - var(--overlap) + 8px);
 
   padding-top: var(--strip);
   background: var(--bg-paper);
@@ -19,8 +19,7 @@
 
 .inner {
   position: relative;
-  padding-top: 56px;
-  padding-bottom: 32px;
+  padding-top: 40px;
 }
 
 /* Lies on the Sky area's top edge, about 300px in from the left margin. */
@@ -47,6 +46,8 @@
     transform 400ms ease-out;
 }
 
+/* One row: "Say hi" + links on the left, the sitting cat on the right,
+   resting on the sign-off hairline. */
 .main {
   display: flex;
   align-items: center;
@@ -54,68 +55,71 @@
   gap: 32px;
 }
 
-/* The link column gives way when the row is tight; the cat never does. */
 .say {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 480px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px; /* + the links' 4px padding = 12px to the text */
+}
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
 }
 
 .heading {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 40px;
+  font-size: 32px;
   font-weight: var(--weight-semibold);
-  line-height: 1.05;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
+/* "Email copied": a small note beside the heading, so it never covers a link. */
+.copied {
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.item {
-  position: relative;
-  border-top: 1px solid var(--tint-line);
-}
-
-.item:last-child {
-  border-bottom: 1px solid var(--tint-line);
-}
-
-/* The whole row is the link. */
 .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 36px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-block: 4px; /* a 30px-tall target */
   color: var(--text-primary);
-  text-decoration: none;
-}
-
-.word {
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: var(--weight-medium);
-  line-height: 1.3;
+  line-height: 1.375;
+  text-decoration: none;
   transition: color 150ms ease-out;
 }
 
 .arrow {
+  display: inline-block;
   color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1;
-  transition: transform 150ms ease-out;
+  transition:
+    color 150ms ease-out,
+    transform 150ms ease-out;
 }
 
-.row:hover .word {
+.row:hover,
+.row:hover .arrow {
   color: var(--accent);
 }
 
@@ -126,37 +130,22 @@
 .row:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+  border-radius: 2px;
 }
 
-/* "Email copied": a small note just left of the Email row's arrow. */
-.copied {
-  position: absolute;
-  top: 50%;
-  right: 40px;
-  transform: translateY(-50%);
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.4;
-  pointer-events: none;
-}
-
-/* Right edge on the right content margin, centred with the left column.
-   Only the height is set; the width follows the image's own shape. */
+/* Right edge on the right content margin; only the height is set, so the
+   width follows the image's own shape. */
 .sitting {
   display: block;
   flex-shrink: 0;
   min-width: auto;
-  /* The cat is a little taller than "Say hi" + the links; let it reach past
-     them instead of making the footer taller. */
-  margin-block: -18px;
 }
 
 .sitting img {
   display: block;
   width: auto;
   max-width: none;
-  height: 240px;
+  height: 150px;
   aspect-ratio: 906 / 834;
 }
 
@@ -165,8 +154,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 24px;
-  margin-top: 32px;
-  padding-top: 12px;
+  padding-block: 16px;
   border-top: 1px solid var(--tint-line);
   color: var(--text-secondary);
   font-family: var(--font-mono);
@@ -179,30 +167,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word,
+  .row,
   .arrow {
     transition: none;
   }
 }
 
-/* Below 1024px: no sitting cat (and no download of it, see Footer.jsx). */
+/* Under 1024px: no sitting cat (and no download of it, see Footer.jsx), a
+   smaller loaf on the right, links wrapping, sign-off on two lines. */
 @media (max-width: 1023.98px) {
-  .sitting {
-    display: none;
-  }
-}
-
-/* Phones: a smaller loaf napping on the right; smaller heading, sign-off
-   on two lines. */
-@media (max-width: 767.98px) {
   .footer {
-    --loaf-h: 90px;
-    --overlap: 24px;
+    --loaf-h: 70px;
   }
 
   .inner {
-    padding-top: 40px;
-    padding-bottom: 24px;
+    padding-top: 32px;
   }
 
   .loaf {
@@ -211,11 +190,19 @@
   }
 
   .main {
-    display: block;
+    padding-bottom: 20px;
+  }
+
+  .sitting {
+    display: none;
   }
 
   .heading {
-    font-size: 32px;
+    font-size: 28px;
+  }
+
+  .links {
+    gap: 0 20px;
   }
 
   .signoff {
