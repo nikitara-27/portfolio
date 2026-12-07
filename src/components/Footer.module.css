@@ -3,7 +3,7 @@
    right (1024px and up), and the sign-off. */
 .footer {
   --loaf-h: 110px;
-  --overlap: 14px; /* how far the loaf cat reaches down into the Sky area */
+  --overlap: 24px; /* how far the loaf cat reaches down into the Sky area */
   /* The strip fits the part of the loaf above the Sky edge + 12px of air,
      so the cat never pokes out of the footer. */
   --strip: calc(var(--loaf-h) - var(--overlap) + 12px);
@@ -61,7 +61,7 @@
   max-width: 480px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 
 .heading {
@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 44px;
+  min-height: 36px;
   color: var(--text-primary);
   text-decoration: none;
 }
@@ -147,6 +147,9 @@
   display: block;
   flex-shrink: 0;
   min-width: auto;
+  /* The cat is a little taller than "Say hi" + the links; let it reach past
+     them instead of making the footer taller. */
+  margin-block: -18px;
 }
 
 .sitting img {
@@ -163,7 +166,7 @@
   justify-content: space-between;
   gap: 4px 24px;
   margin-top: 32px;
-  padding-top: 20px;
+  padding-top: 12px;
   border-top: 1px solid var(--tint-line);
   color: var(--text-secondary);
   font-family: var(--font-mono);
@@ -194,7 +197,7 @@
 @media (max-width: 767.98px) {
   .footer {
     --loaf-h: 90px;
-    --overlap: 14px;
+    --overlap: 24px;
   }
 
   .inner {
