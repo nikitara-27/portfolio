@@ -22,6 +22,7 @@ import FlowPhone from '../components/cense/FlowPhone'
 import TabbedPhone from '../components/cense/TabbedPhone'
 import styles from './CenseCaseStudy.module.css'
 import { nextProject } from '../config/nextProjects'
+import { sized } from '../lib/images'
 import { CENSE_PATH } from '../config/hidden'
 
 // Figma "Case study — Cense" (658:2319): 01 Impact through 05 Design system.
@@ -35,6 +36,12 @@ const IMG = '/assets/cense'
 // journey-3.png is the original one-match screen (Decision 2 "before").
 const RESULTS_NEW = `${IMG}/before-results.png`
 const RESULTS_OLD = `${IMG}/journey-3.png`
+
+// Smaller copies for the page (scripts/make-image-sizes.py); the lightbox
+// opens the originals above. Phone screenshots: 280px wide on phones, 480px
+// elsewhere.
+const SIZED = `${IMG}/sized`
+const thumb = (name) => ({ phone: `${SIZED}/${name}-280.webp`, src: `${SIZED}/${name}-480.webp` })
 
 // The live web app.
 const WEB_APP_URL = 'https://www.censefinance.com'
@@ -164,26 +171,31 @@ const SECTIONS = [
           steps={[
             {
               image: `${IMG}/journey-1.png`,
+              thumb: thumb('journey-1'),
               alt: 'Welcome screen: “Let’s make money make Cense!” with Penny the pig and a Let’s go button',
               label: 'Getting started',
             },
             {
               image: `${IMG}/journey-2.png`,
+              thumb: thumb('journey-2'),
               alt: 'Find your first card: a short intro to the card quiz',
               label: 'Take the quiz',
             },
             {
               image: RESULTS_NEW,
+              thumb: thumb('before-results'),
               alt: 'Results: a top match and two other card options, each marked Likely fit or Stretch',
               label: 'See your matches',
             },
             {
               image: `${IMG}/journey-4.png`,
+              thumb: thumb('journey-4'),
               alt: 'First-month plan: statement closing, first statement and payment due dates',
               label: 'Follow your first-month plan',
             },
             {
               image: `${IMG}/journey-5.png`,
+              thumb: thumb('journey-5'),
               alt: 'Learn tab: Ask Penny chat with suggested questions and a Credit basics constellation',
               label: 'Ask Penny a question',
             },
@@ -222,6 +234,7 @@ const SECTIONS = [
           beforeAfter={{
             before: {
               image: `${IMG}/before-checklist.png`,
+              thumb: thumb('before-checklist'),
               alt: 'Lo-fi first-month plan: a plain checklist of three actions under an approved-card box',
               label: 'Before · first-month checklist (lo-fi)',
               position: '50% 62%',
@@ -247,6 +260,7 @@ const SECTIONS = [
           beforeAfter={{
             before: {
               image: RESULTS_OLD,
+              thumb: thumb('journey-3'),
               alt: 'Original results: one top match explained in detail, with another option listed below',
               label: 'Before · my original results screen',
             },
@@ -282,6 +296,8 @@ const SECTIONS = [
         />
         <Media
           image={`${IMG}/design-system-overview.png`}
+          picture={sized([`${SIZED}/design-system-overview-720.webp`, 720], [`${SIZED}/design-system-overview-1600.webp`, 1600])}
+          sizes="(max-width: 959px) calc(100vw - 40px), 900px"
           alt="Cense’s Design System page in Figma: the color system, typography, icons and components, side by side"
           aspectRatio="1800 / 1162"
           bordered
@@ -348,6 +364,8 @@ function CenseCaseStudy() {
       heroContent={
         <CenseHero
           fill
+          frame="page"
+          priority
           alt="Cense app on a phone: the first-month screen, two of three stars lit, switching from Card details to Next steps"
         />
       }

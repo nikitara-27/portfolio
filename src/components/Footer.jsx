@@ -5,9 +5,9 @@ import styles from './Footer.module.css'
 const YEAR = new Date().getFullYear()
 const COPIED_MS = 2000
 
-// The cats (trimmed from the 1000px PNGs, 2× their largest size on screen).
-const CAT_LOAF = '/assets/images/cat-loaf.webp' // 488 × 300
-const CAT_SITTING = '/assets/images/cat-sitting.webp' // 906 × 834
+// The cats, 2× their largest size on screen (scripts/make-image-sizes.py).
+const CAT_LOAF = '/assets/images/cat-loaf-260.webp' // 260 × 160
+const CAT_SITTING = '/assets/images/cat-sitting-326.webp' // 326 × 300
 // A 1px transparent GIF: what screens under 1024px get instead of the
 // sitting cat, so they never download it.
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
@@ -72,8 +72,8 @@ function Footer() {
             src={CAT_LOAF}
             alt=""
             aria-hidden="true"
-            width="488"
-            height="300"
+            width="260"
+            height="160"
             loading="lazy"
             decoding="async"
             className={styles.loaf}
@@ -111,8 +111,8 @@ function Footer() {
 
             {/* 1024px and up only; smaller screens get the blank GIF instead. */}
             <picture className={styles.sitting}>
-              <source media="(min-width: 1024px)" srcSet={CAT_SITTING} width="906" height="834" />
-              <img src={BLANK} alt="" aria-hidden="true" width="906" height="834" loading="lazy" decoding="async" />
+              <source media="(min-width: 1024px)" srcSet={CAT_SITTING} width="326" height="300" />
+              <img src={BLANK} alt="" aria-hidden="true" width="326" height="300" loading="lazy" decoding="async" />
             </picture>
           </div>
 

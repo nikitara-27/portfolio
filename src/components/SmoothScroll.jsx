@@ -1,12 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setLenis } from '../lib/lenis'
 import { CENSE_PATH } from '../config/hidden'
-
-gsap.registerPlugin(ScrollTrigger)
 
 // Pages that keep the browser's own scrolling. The Cense case study's sticky
 // scroll sections need native scrolling to stay stiff: eased scrolling made
@@ -24,21 +20,21 @@ function SmoothScroll() {
     // Everything that scrolls the page falls back to native scrolling when
     // getLenis() is null.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    // Touch screens: Lenis leaves touch scrolling native anyway, so skip it
+    // and the animation-frame loop that drives it.
+    if (window.matchMedia('(hover: none)').matches) return undefined
 
+    // autoRaf: Lenis runs its own animation-frame loop (stopped by destroy();
+    // browsers pause it while the tab is hidden).
     const lenis = new Lenis({
       duration: 1.4,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      autoRaf: true,
     })
 
     setLenis(lenis)
-    lenis.on('scroll', ScrollTrigger.update)
-
-    const update = (time) => lenis.raf(time * 1000)
-    gsap.ticker.add(update)
-    gsap.ticker.lagSmoothing(0)
 
     return () => {
-      gsap.ticker.remove(update)
       lenis.destroy()
       setLenis(null)
     }

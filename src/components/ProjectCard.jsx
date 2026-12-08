@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import Picture from './Picture'
+import { CARD_SIZES } from '../config/projectImages'
 import styles from './ProjectCard.module.css'
 
 // Figma "Landing — FINAL (A)" project card (692:2898): cover with a 6px
@@ -8,7 +10,8 @@ import styles from './ProjectCard.module.css'
 // With `href` the whole card is one link and hovering the cover shows a
 // "View case study →" pill that follows the cursor (Figma 516:967).
 // `comingSoon` cards show a "Coming soon" label instead of the arrow and are
-// not links. `cover` replaces the image with any element (e.g. an animated
+// not links. `image` is a URL or a sized image ({ src, phone, srcSet }, see
+// Picture). `cover` replaces the image with any element (e.g. an animated
 // hero); without either the cover shows the #F2F2F0 placeholder.
 function ProjectCard({
   href,
@@ -36,8 +39,9 @@ function ProjectCard({
   let coverContent = cover
   if (!coverContent) {
     coverContent = image ? (
-      <img
-        src={image}
+      <Picture
+        image={image}
+        sizes={CARD_SIZES}
         alt={imageAlt}
         className={styles.image}
         loading={priority ? 'eager' : 'lazy'}

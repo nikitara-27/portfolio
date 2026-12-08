@@ -1,5 +1,4 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getLenis } from '../lib/lenis'
 
 // The "Case studies" label above the landing grid; the nav link goes here.
@@ -8,14 +7,10 @@ export const CASE_STUDIES_ID = 'case-studies'
 function scrollToCaseStudies() {
   const el = document.getElementById(CASE_STUDIES_ID)
   if (!el) return
-  // Forces every ScrollTrigger instance to recompute against the
-  // freshly-mounted Landing page, otherwise stale cached positions from
-  // whatever page was showing before can make the scroll undershoot.
-  ScrollTrigger.refresh()
   const lenis = getLenis()
   if (lenis) {
-    // Lenis caches its own scroll limit separately from the DOM/ScrollTrigger
-    // and doesn't know the page just grew taller, so it clamps scrollTo to
+    // Lenis caches its own scroll limit separately from the DOM and doesn't
+    // know the page just grew taller, so it clamps scrollTo to
     // its stale (too-short) limit unless told to recompute first.
     lenis.resize()
     // No `immediate` flag — clicking "Case studies" while already on Home should

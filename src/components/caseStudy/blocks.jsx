@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Lightbox from '../Lightbox'
+import Picture from '../Picture'
 import Tag from '../Tag'
 import { REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
 import styles from './blocks.module.css'
@@ -226,7 +227,9 @@ function LoopingVideo({ src, poster, label, className, style, wrapClassName }) {
 // scale, left, top } (percentages) scales and shifts the video so the bars
 // fall outside the frame.
 // badge: a short label pinned to the top-left corner.
-function MediaItem({ image, video, poster, alt = '', placeholder, className, aspectRatio, crop, badge, bordered }) {
+// picture / sizes: smaller copies shown on the page instead of `image` (a
+// sized image, see Picture); `image` (the original) is what the lightbox opens.
+function MediaItem({ image, picture, sizes, video, poster, alt = '', placeholder, className, aspectRatio, crop, badge, bordered }) {
   const frameClass = `${className} ${bordered ? styles.bordered : ''}`
   let media
   if (video && crop) {
@@ -246,12 +249,14 @@ function MediaItem({ image, video, poster, alt = '', placeholder, className, asp
     media = <LoopingVideo src={video} poster={poster} label={alt} className={frameClass} style={aspectRatio ? { aspectRatio } : undefined} />
   } else if (image) {
     media = (
-      <img
-        src={image}
+      <Picture
+        image={picture ?? image}
+        sizes={sizes}
         alt={alt}
         className={frameClass}
         style={aspectRatio ? { aspectRatio } : undefined}
         loading="lazy"
+        decoding="async"
       />
     )
   } else {
@@ -268,7 +273,8 @@ function MediaItem({ image, video, poster, alt = '', placeholder, className, asp
 
 // Full-width image or video (900 × 540 by default) with a one-line caption.
 // zoom (images only): click to open it larger in the lightbox; a string is
-// used as the lightbox caption.
+// used as the lightbox caption. The lightbox loads the original only when
+// it's opened.
 export function Media({ caption, zoom, ...item }) {
   const [open, setOpen] = useState(false)
   const media = <MediaItem {...item} placeholder="Final screen / video" className={styles.mediaLarge} />
@@ -427,13 +433,15 @@ export function Journey({ steps, caption }) {
   )
 }
 
-function JourneyList({ steps, onOpen, listRef, className, current, eager, onScroll }) {
+// Each step: { image (the original, opened in the lightbox), thumb? (a smaller
+// sized copy for the strip, see Picture), alt, label }.
+function JourneyList({ steps, onOpen, listRef, className, eager, onScroll }) {
   return (
     <ol ref={listRef} className={`${styles.journey} ${className}`} onScroll={onScroll}>
-      {steps.map(({ image, alt, label }, i) => (
-        <li key={label} className={styles.journeyStep} data-current={i === current || undefined}>
+      {steps.map(({ image, thumb, alt, label }, i) => (
+        <li key={label} className={styles.journeyStep} data-current={(eager && i === 0) || undefined}>
           <ZoomButton className={styles.journeyShot} onOpen={() => onOpen(i)}>
-            <img src={image} alt={alt} className={styles.journeyImage} loading={eager ? 'eager' : 'lazy'} />
+            <Picture image={thumb ?? image} alt={alt} className={styles.journeyImage} loading={eager ? 'eager' : 'lazy'} decoding="async" />
           </ZoomButton>
           <span className={`${styles.journeyLabel} t-body-sm`}>{label}</span>
         </li>
@@ -468,12 +476,13 @@ function JourneyScrub({ steps, onOpen }) {
   const trackRef = useRef(null)
   const stageRef = useRef(null)
   const listRef = useRef(null)
-  const [current, setCurrent] = useState(0)
 
   useEffect(() => {
     const track = trackRef.current
     const stage = stageRef.current
     const list = listRef.current
+    const items = [...list.children]
+    let current = 0 // the step whose label is marked (data-current)
     let travel = 0
     let lead = 0
     let stickyTop = 0
@@ -488,10 +497,15 @@ function JourneyScrub({ steps, onOpen }) {
       return run > 0 ? Math.min(1, Math.max(0, (into - lead) / run)) : 0
     }
 
+    // Moves the strip and marks the current step's label, straight on the
+    // elements (no React re-render per frame).
     const draw = () => {
       list.style.transform = `translate3d(${-shown * travel}px, 0, 0)`
-      // React skips the update if the step hasn't changed.
-      setCurrent(Math.round(shown * (steps.length - 1)))
+      const next = Math.round(shown * (steps.length - 1))
+      if (next === current) return
+      items[current]?.removeAttribute('data-current')
+      items[next]?.setAttribute('data-current', '')
+      current = next
     }
 
     const tick = (now) => {
@@ -564,23 +578,28 @@ function JourneyScrub({ steps, onOpen }) {
   return (
     <div ref={trackRef} className={styles.journeyTrack}>
       <div ref={stageRef} className={styles.journeyStage}>
-        <JourneyList steps={steps} onOpen={onOpen} listRef={listRef} className={styles.journeyScrub} current={current} eager />
+        <JourneyList steps={steps} onOpen={onOpen} listRef={listRef} className={styles.journeyScrub} eager />
       </div>
     </div>
   )
 }
 
-// Phones and reduced motion: a native sideways-scrolling row.
+// Phones and reduced motion: a native sideways-scrolling row. No scroll
+// work in JS beyond hiding the "Swipe →" hint after the first swipe and
+// (reduced motion) disabling an arrow at either end; both are set straight
+// on the elements, so scrolling never re-renders anything.
 function JourneyRow({ steps, onOpen, withButtons }) {
   const listRef = useRef(null)
-  const [swiped, setSwiped] = useState(false)
-  const [ends, setEnds] = useState({ start: true, end: false })
+  const hintRef = useRef(null)
+  const prevRef = useRef(null)
+  const nextRef = useRef(null)
 
   const onScroll = () => {
     const el = listRef.current
     if (!el) return
-    if (el.scrollLeft > 8) setSwiped(true)
-    setEnds({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
+    if (el.scrollLeft > 8) hintRef.current?.setAttribute('data-hidden', '')
+    if (prevRef.current) prevRef.current.disabled = el.scrollLeft < 4
+    if (nextRef.current) nextRef.current.disabled = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
   }
 
   // One screen (plus the gap) per press.
@@ -597,15 +616,15 @@ function JourneyRow({ steps, onOpen, withButtons }) {
       <JourneyList steps={steps} onOpen={onOpen} listRef={listRef} className={styles.journeyRow} onScroll={onScroll} />
       {withButtons ? (
         <div className={styles.journeyButtons}>
-          <button type="button" className={styles.journeyButton} onClick={() => stepBy(-1)} disabled={ends.start} aria-label="Previous screens">
+          <button ref={prevRef} type="button" className={styles.journeyButton} onClick={() => stepBy(-1)} disabled aria-label="Previous screens">
             <span aria-hidden="true">←</span>
           </button>
-          <button type="button" className={styles.journeyButton} onClick={() => stepBy(1)} disabled={ends.end} aria-label="Next screens">
+          <button ref={nextRef} type="button" className={styles.journeyButton} onClick={() => stepBy(1)} aria-label="Next screens">
             <span aria-hidden="true">→</span>
           </button>
         </div>
       ) : (
-        <p className={`${styles.journeyHint} t-body-sm`} data-hidden={swiped || undefined} aria-hidden="true">
+        <p ref={hintRef} className={`${styles.journeyHint} t-body-sm`} aria-hidden="true">
           Swipe →
         </p>
       )}
@@ -615,7 +634,7 @@ function JourneyRow({ steps, onOpen, withButtons }) {
 
 // One side of a before → after pair. A plain image opens in a lightbox;
 // `content` (an interactive phone) is shown as is.
-function BeforeAfterSide({ image, alt, label, position, content, note }) {
+function BeforeAfterSide({ image, thumb, alt, label, position, content, note }) {
   const [open, setOpen] = useState(false)
   return (
     <figure className={styles.baItem}>
@@ -623,7 +642,14 @@ function BeforeAfterSide({ image, alt, label, position, content, note }) {
         <span className={styles.baPhone}>{content}</span>
       ) : (
         <ZoomButton className={styles.baPhone} onOpen={() => setOpen(true)}>
-          <img src={image} alt={alt} className={styles.baImage} style={position ? { objectPosition: position } : undefined} loading="lazy" />
+          <Picture
+            image={thumb ?? image}
+            alt={alt}
+            className={styles.baImage}
+            style={position ? { objectPosition: position } : undefined}
+            loading="lazy"
+            decoding="async"
+          />
         </ZoomButton>
       )}
       <figcaption className={`${styles.baLabel} t-body-sm`}>
@@ -646,7 +672,8 @@ function BeforeAfterSide({ image, alt, label, position, content, note }) {
 }
 
 // Before → after phone screens on a soft grey backdrop, each labelled.
-// Each side: { image, alt, label, position?, content?, note? } (position =
+// Each side: { image, thumb?, alt, label, position?, content?, note? } (thumb =
+// a smaller sized copy shown on the page, the lightbox opens image; position =
 // object-position, for screenshots taller than the phone frame; content
 // replaces the image with any element that fills the frame; note is a small
 // hint under the label). Plain images open larger when clicked.

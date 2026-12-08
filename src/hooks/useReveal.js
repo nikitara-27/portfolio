@@ -19,6 +19,7 @@ import { useEffect } from 'react'
 // - A fast scroll can carry a block past the screen between two frames
 //   without it ever counting as "in view"; anything already scrolled past
 //   is shown too, so nothing stays invisible above you.
+// - Once every block has been shown, the observer and listeners go.
 const STAGGER_MS = 80
 const READY = 'reveal-ready'
 
@@ -52,6 +53,21 @@ export function useReveal({ root, blocks, groups, exclude }) {
     const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown']
     inputs.forEach((type) => window.addEventListener(type, onInput, { passive: true }))
 
+    let frame = 0
+    let done = false
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(sweep)
+    }
+    // Everything shown: nothing left to watch.
+    const stop = () => {
+      if (done) return
+      done = true
+      io.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      inputs.forEach((type) => window.removeEventListener(type, onInput))
+    }
+
     const show = (target, instant) => {
       const els = targets.get(target)
       if (!els) return
@@ -61,6 +77,7 @@ export function useReveal({ root, blocks, groups, exclude }) {
         if (instant) el.setAttribute('data-reveal-instant', '')
         el.setAttribute('data-revealed', '')
       })
+      if (!targets.size) stop()
     }
 
     const io = new IntersectionObserver(
@@ -83,23 +100,17 @@ export function useReveal({ root, blocks, groups, exclude }) {
     targets.forEach((_, target) => io.observe(target))
 
     // Catch blocks a fast scroll skipped right past.
-    let frame = 0
-    const sweep = () => {
+    function sweep() {
       frame = 0
       targets.forEach((_, target) => {
         if (target.getBoundingClientRect().bottom < 0) show(target, true)
       })
     }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(sweep)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
+    if (targets.size) window.addEventListener('scroll', onScroll, { passive: true })
+    else stop()
 
     return () => {
-      io.disconnect()
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
-      inputs.forEach((type) => window.removeEventListener(type, onInput))
+      stop()
       document.documentElement.classList.remove(READY)
     }
   }, [root, blocks, groups, exclude])

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from '../Footer'
+import Picture from '../Picture'
 import { getLenis } from '../../lib/lenis'
 import { isHiddenPath } from '../../config/hidden'
 import { CASE_STUDIES_ID, useWorkLinkHandler } from '../../hooks/useWorkLinkHandler'
@@ -21,10 +22,10 @@ import styles from './CaseStudyPage.module.css'
 // metaFit: lay the meta row out at natural widths (one line on desktop)
 //   instead of equal columns; for rows with long values.
 // className: extra class on <main> for page-specific styles.
-// next: { href, title, description, shortDescription, image, imageAlt, thumbnail?, cover? }
+// next: { href, title, description, shortDescription, image, imageAlt, cover? }
+//   image: a URL or a sized image (Picture: phones get its small copy).
 //   cover: an element shown instead of the image (e.g. the animated Cense hero).
 //   shortDescription: 2–4 words shown in place of the title on phones.
-//   thumbnail: optional separate image for the phone card; falls back to image.
 function CaseStudyPage({
   label,
   title,
@@ -159,15 +160,12 @@ function CaseStudyPage({
           <div className={`container ${styles.next}`}>
             <Link to={next.href} className={styles.nextLink} aria-label={`Next project: ${next.title}`}>
               {/* Plain pass-through on desktop; on phones a 112 × 80 frame that
-                  shows the whole image (next.thumbnail if given). */}
+                  shows the whole image. */}
               <span className={styles.nextThumb}>
                 {next.cover ? (
                   <span className={`${styles.nextCover} ${styles.nextCoverFill}`}>{next.cover}</span>
                 ) : next.image ? (
-                  <picture>
-                    {next.thumbnail && <source media="(max-width: 767.98px)" srcSet={next.thumbnail} />}
-                    <img src={next.image} alt="" className={styles.nextCover} loading="lazy" />
-                  </picture>
+                  <Picture image={next.image} sizes="280px" className={styles.nextCover} loading="lazy" decoding="async" />
                 ) : (
                   <span className={`${styles.nextCover} ${styles.placeholder} t-body-sm`}>Cover</span>
                 )}
@@ -194,21 +192,21 @@ function CaseStudyPage({
 // Mobile contents row: reports whether it's scrolled to its end (so the
 // right-edge fade can go), and slides the current section's link into view
 // as the page scrolls. Does nothing when the list isn't scrollable (desktop).
+// "At the end" = the last link fully in view, watched by an observer (no
+// scroll listener).
 function useContentsRow(listRef, activeId) {
   const [atEnd, setAtEnd] = useState(true)
 
   useEffect(() => {
     const list = listRef.current
-    if (!list) return undefined
-    const update = () => setAtEnd(list.scrollLeft + list.clientWidth >= list.scrollWidth - 2)
-    update()
-    list.addEventListener('scroll', update, { passive: true })
-    const ro = new ResizeObserver(update)
-    ro.observe(list)
-    return () => {
-      list.removeEventListener('scroll', update)
-      ro.disconnect()
-    }
+    const last = list?.lastElementChild
+    if (!last) return undefined
+    const io = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.98), {
+      root: list,
+      threshold: [0.9, 0.98, 1],
+    })
+    io.observe(last)
+    return () => io.disconnect()
   }, [listRef])
 
   useEffect(() => {
@@ -226,8 +224,9 @@ function useContentsRow(listRef, activeId) {
   return atEnd
 }
 
-// The section nearest the top of the viewport (below the sticky nav) is the
-// current one in the contents list.
+// The last section whose top has passed a line 30% down the viewport is the
+// current one in the contents list. An observer watches that line, so this
+// only runs when a section crosses it (no scroll listener).
 function useActiveSection(sections) {
   const [activeId, setActiveId] = useState(sections[0]?.id)
 
@@ -241,13 +240,10 @@ function useActiveSection(sections) {
       }
       setActiveId(current)
     }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
+    // A thin band at 30% of the viewport height.
+    const io = new IntersectionObserver(update, { rootMargin: '-30% 0px -69% 0px' })
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
   }, [sections])
 
   return activeId

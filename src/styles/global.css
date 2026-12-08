@@ -169,6 +169,11 @@ svg {
   max-width: 100%;
 }
 
+/* Responsive images (Picture.jsx): the <img> lays out as if it stood alone. */
+picture {
+  display: contents;
+}
+
 /* Page behind an open lightbox doesn't scroll. */
 html.lightbox-open {
   overflow: hidden;

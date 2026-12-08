@@ -30,7 +30,7 @@
   width: auto; /* height only, so it can't stretch */
   max-width: none;
   height: var(--loaf-h);
-  aspect-ratio: 488 / 300;
+  aspect-ratio: 260 / 160;
   pointer-events: none;
 }
 
@@ -148,7 +148,7 @@
   width: auto;
   max-width: none;
   height: 150px;
-  aspect-ratio: 906 / 834;
+  aspect-ratio: 326 / 300;
 }
 
 .signoff {

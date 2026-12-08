@@ -18,6 +18,10 @@ import styles from './cense.module.css'
 // of the screen's width), so they scale with the phone.
 
 const IMG = '/assets/cense'
+// The smaller copy of a screenshot (scripts/make-image-sizes.py): 480px for
+// the autoplay, 280px for the still first screen on phones. The lightbox
+// shows the originals.
+const small = (image, width) => image.replace(`${IMG}/`, `${IMG}/sized/`).replace('.png', `-${width}.webp`)
 const SLIDE_MS = 250
 
 // Height of the tab bar baked into the bottom of every screenshot (180 / 780).
@@ -52,7 +56,12 @@ const SCREENS = {
 
 // The autoplay walkthrough (timings: see TIMING in usePhoneAutoplay).
 const DEMO = {
-  screens: ['results', 'compare', 'card'].map((id) => ({ id, image: SCREENS[id].image, tabBar: `calc(${TAB_BAR}cqw + 1px)` })),
+  screens: ['results', 'compare', 'card'].map((id) => ({
+    id,
+    image: small(SCREENS[id].image, 480),
+    still: small(SCREENS[id].image, 280),
+    tabBar: `calc(${TAB_BAR}cqw + 1px)`,
+  })),
   targets: {
     compare: { screen: 'results', center: [49.95, 193.2], press: { box: [6.15, 186.15, 87.6, 14.1], round: 3, bg: '#fff' } },
     // The back arrow itself (x 48–112, y 88–132).
@@ -107,7 +116,7 @@ function useFlow(instant) {
 function Screen({ id, pulse, layerClass, inert, onGo, autoFocusLabel }) {
   const { image, alt, targets } = SCREENS[id]
   const scrollRef = useRef(null)
-  const [atEnd, setAtEnd] = useState(false)
+  const fadeRef = useRef(null)
 
   // Keyboard users land on the new screen's control, not on <body>.
   useEffect(() => {
@@ -115,9 +124,10 @@ function Screen({ id, pulse, layerClass, inert, onGo, autoFocusLabel }) {
     scrollRef.current?.querySelector(`button[aria-label="${autoFocusLabel}"]`)?.focus({ preventScroll: true })
   }, [autoFocusLabel])
 
+  // Hides the scroll hint at the end (set on the element: no re-render).
   const onScroll = () => {
     const el = scrollRef.current
-    if (el) setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 2)
+    if (el) fadeRef.current?.toggleAttribute('data-hidden', el.scrollTop + el.clientHeight >= el.scrollHeight - 2)
   }
 
   return (
@@ -141,7 +151,7 @@ function Screen({ id, pulse, layerClass, inert, onGo, autoFocusLabel }) {
           })}
         </div>
       </div>
-      <span className={styles.fade} data-hidden={atEnd || undefined} aria-hidden="true" />
+      <span ref={fadeRef} className={styles.fade} aria-hidden="true" />
     </div>
   )
 }

@@ -2,13 +2,12 @@ import Footer from '../components/Footer'
 import IntroBar from '../components/IntroBar'
 import CenseHero from '../components/CenseHero'
 import ProjectCard from '../components/ProjectCard'
-import homewardMockup from '../assets/images/homeward-mockup.jpg'
-import luceMockup from '../assets/images/luce-mockup.jpg'
-import bhacksMockup from '../assets/images/bhacks-mockup.jpg'
-import bendiLogo from '../assets/images/logos/bendi-logo.png'
-import buSparkLogo from '../assets/images/logos/bu-spark.png'
-import figmaLogo from '../assets/images/logos/figma.png'
-import bostonHacksLogo from '../assets/images/logos/bostonhacks-white.png'
+import { BHACKS_MOCKUP, HOMEWARD_MOCKUP, LUCE_MOCKUP } from '../config/projectImages'
+// About 2x their size on screen (scripts/make-image-sizes.py).
+import bendiLogo from '../assets/images/logos/bendi-logo-104.webp'
+import buSparkLogo from '../assets/images/logos/bu-spark-104.webp'
+import figmaLogo from '../assets/images/logos/figma-176.webp'
+import bostonHacksLogo from '../assets/images/logos/bostonhacks-white-64.webp'
 import { CENSE_PATH, isHiddenPath, SHOW_BENDI_CASE_STUDY } from '../config/hidden'
 import { CASE_STUDIES_ID } from '../hooks/useWorkLinkHandler'
 import styles from './Landing.module.css'
@@ -29,7 +28,7 @@ const PROJECTS = [
     // The animated, cursor-reactive hero. Clicks anywhere on it open the case
     // study (it only listens for pointer movement).
     cover: (
-      <CenseHero fill alt="Cense app on a phone: the first-month screen, two of three stars lit, switching from Card details to Next steps" />
+      <CenseHero fill priority alt="Cense app on a phone: the first-month screen, two of three stars lit, switching from Card details to Next steps" />
     ),
   },
   {
@@ -38,7 +37,7 @@ const PROJECTS = [
       'Audited a civic mapping tool and rewrote its About section to close the gap between what users expected and what it offers.',
     meta: 'UX research · Content design · 2026',
     href: '/work/immigrationenforcementreporter',
-    image: luceMockup,
+    image: LUCE_MOCKUP,
     imageAlt: 'Immigration Enforcement Reporter mapping tool shown on a desktop monitor',
   },
   {
@@ -47,7 +46,7 @@ const PROJECTS = [
       'Turned a board game’s clunky Excel scoring sheet into a friendly tablet tool for players of every background.',
     meta: 'UX research · Design system · 2026',
     href: '/work/homeward',
-    image: homewardMockup,
+    image: HOMEWARD_MOCKUP,
     imageAlt: 'Homeward scoring platform shown on a tablet',
   },
   {
@@ -56,7 +55,7 @@ const PROJECTS = [
       'Art directed a Frutiger Aero–inspired identity for BU’s largest student-run hackathon, across social, web and merch.',
     meta: 'Brand identity · Visual systems · 2025',
     href: '/work/bostonhacks',
-    image: bhacksMockup,
+    image: BHACKS_MOCKUP,
     imageAlt: 'BostonHacks 2025 brand shown on a laptop',
   },
 ]
@@ -83,19 +82,19 @@ const EXPERIENCE = [
 
 function ExperienceLogo({ logo }) {
   // Already a circle with its own colours, so no backing circle.
-  if (logo === 'bendi') return <img src={bendiLogo} alt="" className={styles.logo} width="52" height="52" />
-  if (logo === 'spark') return <img src={buSparkLogo} alt="" className={styles.logo} width="52" height="52" />
+  if (logo === 'bendi') return <img src={bendiLogo} alt="" className={styles.logo} width="52" height="52" loading="lazy" decoding="async" />
+  if (logo === 'spark') return <img src={buSparkLogo} alt="" className={styles.logo} width="52" height="52" loading="lazy" decoding="async" />
   if (logo === 'figma') {
     // The PNG has white padding; Figma crops it by scaling to 166.75%.
     return (
       <span className={`${styles.logo} ${styles.logoFigma}`}>
-        <img src={figmaLogo} alt="" />
+        <img src={figmaLogo} alt="" loading="lazy" decoding="async" />
       </span>
     )
   }
   return (
     <span className={`${styles.logo} ${styles.logoBostonHacks}`}>
-      <img src={bostonHacksLogo} alt="" />
+      <img src={bostonHacksLogo} alt="" loading="lazy" decoding="async" />
     </span>
   )
 }

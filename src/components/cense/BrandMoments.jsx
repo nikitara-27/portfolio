@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import Picture from '../Picture'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import styles from './cense.module.css'
 
@@ -11,13 +12,16 @@ import styles from './cense.module.css'
 // opacity only; both states share one grid cell); the section heading and
 // intro never move or fade. Back on the way up; Penny holds for the rest of
 // the track. Reduced motion keeps the sticky but swaps instantly.
-// Under 768px: no sticky; heading, intro, then both states one after the
-// other.
+// Under 768px: no sticky and no scroll listeners; heading, intro, then both
+// states one after the other.
+// Images: smaller copies (scripts/make-image-sizes.py), the palette already
+// cropped to what's shown.
 
 const STACKED = '(max-width: 767px)'
 const SWITCH_AT = 0.4
 
-const IMG = '/assets/cense'
+const SIZED = '/assets/cense/sized'
+const PENNY = { phone: `${SIZED}/astronautpenny-260.webp`, src: `${SIZED}/astronautpenny-360.webp` }
 
 const STATES = [
   {
@@ -26,10 +30,12 @@ const STATES = [
       <span className={styles.paletteFrame}>
         {/* Cropped to the Primary and Secondary palettes only. */}
         <span className={styles.paletteCrop}>
-          <img
-            src={`${IMG}/colorpalette.png`}
+          <Picture
+            image={{ phone: `${SIZED}/palette-720.webp`, src: `${SIZED}/palette-960.webp` }}
             alt="Cense color palette. Primary: violet, light blue, indigo-black, deep navy and white. Secondary: off-white, soft coral, amber flame and light green"
             className={styles.palette}
+            loading="lazy"
+            decoding="async"
           />
         </span>
       </span>
@@ -42,10 +48,12 @@ const STATES = [
     title: 'Why Penny?',
     image: (
       <span className={styles.pennyFrame}>
-        <img
-          src={`${IMG}/astronautpenny.png`}
+        <Picture
+          image={PENNY}
           alt="Penny, a pink pig in an astronaut suit and helmet"
           className={styles.penny}
+          loading="lazy"
+          decoding="async"
         />
       </span>
     ),
@@ -56,9 +64,10 @@ const STATES = [
   },
 ]
 
-function BrandState({ title, image, text, credit, layered, active }) {
+function BrandState({ title, image, text, credit, layered, active, stateRef }) {
   return (
     <div
+      ref={stateRef}
       className={`${styles.brandState} ${layered ? styles.brandLayer : ''}`}
       data-active={active || undefined}
       // Screen readers read only the state that's showing.
@@ -83,10 +92,22 @@ function BrandState({ title, image, text, credit, layered, active }) {
 function PinnedBrand({ heading, intro }) {
   const wrapRef = useRef(null)
   const stageRef = useRef(null)
-  const [second, setSecond] = useState(false)
+  const statesRef = useRef([]) // the two state elements
 
   useEffect(() => {
     let frame = 0
+    let second = false
+    // Shows one state and hides the other, straight on the elements (no
+    // React re-render while scrolling).
+    const show = (toSecond) => {
+      second = toSecond
+      statesRef.current.forEach((el, i) => {
+        if (!el) return
+        const active = (i === 1) === toSecond
+        el.toggleAttribute('data-active', active)
+        el.setAttribute('aria-hidden', String(!active))
+      })
+    }
     const update = () => {
       frame = 0
       const wrap = wrapRef.current
@@ -95,15 +116,16 @@ function PinnedBrand({ heading, intro }) {
       const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
       const travel = wrap.offsetHeight - stage.offsetHeight
       const progress = travel > 0 ? (stickyTop - wrap.getBoundingClientRect().top) / travel : 0
-      setSecond(progress >= SWITCH_AT)
+      if (progress >= SWITCH_AT !== second) show(progress >= SWITCH_AT)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
-    // Penny is decoded before the switch, so she never pops in.
+    // Penny (the small copy desktop shows) is decoded before the switch, so
+    // she never pops in.
     const penny = new Image()
-    penny.src = `${IMG}/astronautpenny.png`
+    penny.src = PENNY.src
     penny.decode?.().catch(() => {})
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
@@ -122,7 +144,7 @@ function PinnedBrand({ heading, intro }) {
         {intro}
         <div className={styles.brandStates}>
           {STATES.map((state, i) => (
-            <BrandState key={state.title} {...state} layered active={(i === 1) === second} />
+            <BrandState key={state.title} {...state} layered active={i === 0} stateRef={(el) => (statesRef.current[i] = el)} />
           ))}
         </div>
       </div>

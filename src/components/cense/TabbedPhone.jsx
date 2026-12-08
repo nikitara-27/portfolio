@@ -15,6 +15,10 @@ import styles from './cense.module.css'
 // (percent of the screen's width), so they scale with the phone.
 
 const IMG = '/assets/cense'
+// Smaller copies for the page (scripts/make-image-sizes.py): 480px for the
+// autoplay, 280px for the still first screen on phones. The lightbox shows
+// the originals.
+const SIZED = `${IMG}/sized`
 
 // Swap in card-details.png / tabbar.png here once they exist.
 const SCREENS = [
@@ -44,8 +48,13 @@ const TAB_BOXES = [
 // The autoplay walkthrough (timings: see TIMING in usePhoneAutoplay).
 const DEMO = {
   screens: [
-    { id: 'next', image: SCREENS[0].image, tabBar: SCREENS[0].tabBar },
-    { id: 'details', image: SCREENS[1].image, tabBar: SCREENS[1].tabBar },
+    {
+      id: 'next',
+      image: `${SIZED}/after-constellation-480.webp`,
+      still: `${SIZED}/after-constellation-280.webp`,
+      tabBar: SCREENS[0].tabBar,
+    },
+    { id: 'details', image: `${SIZED}/after-constellation2-480.webp`, tabBar: SCREENS[1].tabBar },
   ],
   targets: {
     // The purple card on the navy header (x 90–689, y 514–753).
@@ -79,11 +88,12 @@ const DEMO = {
 // tab switch buttons, a scroll hint and the pinned tab bar.
 function TabScreens({ active, onSelect }) {
   const scrollRef = useRef(null)
-  const [atEnd, setAtEnd] = useState(false)
+  const fadeRef = useRef(null)
 
+  // Hides the scroll hint at the end (set on the element: no re-render).
   const onScroll = () => {
     const el = scrollRef.current
-    if (el) setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 2)
+    if (el) fadeRef.current?.toggleAttribute('data-hidden', el.scrollTop + el.clientHeight >= el.scrollHeight - 2)
   }
 
   return (
@@ -136,7 +146,7 @@ function TabScreens({ active, onSelect }) {
       </div>
 
       {/* Scroll hint, gone once you reach the end. */}
-      <span className={styles.fade} data-hidden={atEnd || undefined} aria-hidden="true" />
+      <span ref={fadeRef} className={styles.fade} aria-hidden="true" />
 
       {/* The tab bar, pinned: the bottom strip of the current screenshot. */}
       <span className={styles.tabBar} aria-hidden="true">

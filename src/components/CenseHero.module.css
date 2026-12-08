@@ -8,3 +8,12 @@
   aspect-ratio: auto;
   background: #0b1045; /* the hero's backdrop, shown until the script loads */
 }
+
+/* The still image (touch screens and phones): cut to the frame's shape. */
+.still {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #0b1045;
+}

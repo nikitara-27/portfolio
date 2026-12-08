@@ -1,8 +1,6 @@
 import CenseHero from '../components/CenseHero'
 import { CENSE_PATH, isHiddenPath } from './hidden'
-import luceMockup from '../assets/images/luce-mockup.jpg'
-import homewardMockup from '../assets/images/homeward-mockup.jpg'
-import bhacksMockup from '../assets/images/bhacks-mockup.jpg'
+import { BHACKS_NEXT, HOMEWARD_NEXT, LUCE_NEXT } from './projectImages'
 
 // The "Next project" card at the bottom of each case study, in the same
 // order as the landing grid; the last one loops back to the first. Case
@@ -20,21 +18,21 @@ const ORDER = [
     title: 'Immigration Enforcement Reporter',
     shortDescription: 'Civic map UX audit',
     description: 'Audited a civic mapping tool and rewrote its About section to close a trust gap.',
-    image: luceMockup,
+    image: LUCE_NEXT,
   },
   {
     href: '/work/homeward',
     title: 'Homeward Scoring Platform',
     shortDescription: 'Urban planning game tool',
     description: 'Turned a board game’s clunky Excel scoring sheet into a friendly tablet tool for players of every background.',
-    image: homewardMockup,
+    image: HOMEWARD_NEXT,
   },
   {
     href: '/work/bostonhacks',
     title: 'BostonHacks 2025',
     shortDescription: 'Hackathon brand identity',
     description: 'Art directed a Frutiger Aero–inspired identity for BU’s largest student-run hackathon, across social, web and merch.',
-    image: bhacksMockup,
+    image: BHACKS_NEXT,
   },
 ]
 

@@ -401,8 +401,9 @@
 
 /* The palette sheet (2668 × 4450) cropped to x 64–2604, y 420–1702: from
    the "Primary palette" label to the bottom of the Secondary cards, with
-   ~80px of its lavender around them. The crop spans the frame's width and
-   sits centred in it, so the frame (and the Penny frame) keep one height. */
+   ~80px of its lavender around them. The image files are already cropped
+   (scripts/make-image-sizes.py). The crop spans the frame's width and sits
+   centred in it, so the frame (and the Penny frame) keep one height. */
 .paletteCrop {
   position: absolute;
   top: 50%;
@@ -415,11 +416,9 @@
 
 .palette {
   position: absolute;
-  top: -32.76%; /* 420 / 1282 */
-  left: -2.52%; /* 64 / 2540 */
-  width: 105.04%; /* 2668 / 2540 */
-  max-width: none;
-  height: auto;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .penny {
@@ -510,6 +509,21 @@
 
 .demoBar[data-first] {
   opacity: 1;
+}
+
+/* Phones: the still first screen's "Tap to explore" label, just above the
+   app's tab bar. */
+.tapHint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24cqw + 8px);
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.82);
+  color: #fff;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 /* The finger: a soft 28px dot that glides to each target. */
