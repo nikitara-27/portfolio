@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Design source files (originals for the site's images): kept locally, never built or deployed
+design-source
