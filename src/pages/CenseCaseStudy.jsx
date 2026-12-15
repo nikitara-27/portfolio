@@ -9,6 +9,7 @@ import {
   BigStats,
   Callout,
   Columns,
+  ExternalLink,
   HowMightWe,
   Journey,
   Media,
@@ -25,7 +26,7 @@ import { nextProject } from '../config/nextProjects'
 import { sized } from '../lib/images'
 import { CENSE_PATH } from '../config/hidden'
 
-// Figma "Case study — Cense" (658:2319): 01 Impact through 05 Design system.
+// Figma "Case study — Cense" (658:2319): 01 Impact through 05 Design system, plus 06 Demo Day.
 // "The system in use" and "Reflection" are hidden in Figma for now; add them
 // to SECTIONS when they're ready.
 // Localhost only for now (SHOW_CENSE_CASE_STUDY in src/config/hidden.js).
@@ -108,8 +109,8 @@ const SECTIONS = [
     content: (
       <>
         <Paragraph>
-          Cense won the Innovation Award at Demo Day. It went live this fall on the design system Katie and I built, and
-          every student we tested it with got a card match.
+          Cense won the Innovation Award at BU Spark! Demo Day. It went live this fall on the design system Katie and I
+          built, and every student we tested it with got a card match.
         </Paragraph>
         <BigStats
           countUp
@@ -334,7 +335,19 @@ const SECTIONS = [
           three pages: one for designs that needed review, one for designs the team approved, and one for screens the
           developers had put into production. That way, the developers always knew which screens were ready to build.
         </Callout>
-        {/* Phones get the 720 copy. Not zoomable (no lightbox). */}
+      </>
+    ),
+  },
+  {
+    id: 'demo-day',
+    title: 'Demo Day',
+    content: (
+      <>
+        <Paragraph>
+          We presented Cense at BU Spark! Demo Day alongside 50+ student projects. It was one of two projects to win an
+          award: the Innovation Award.
+        </Paragraph>
+        {/* Team photo: phones get the 720 copy. Not zoomable. */}
         <Media
           image={`${SIZED}/team-demo-day-1800.webp`}
           picture={sized(
@@ -343,10 +356,24 @@ const SECTIONS = [
             [`${SIZED}/team-demo-day-1800.webp`, 1800],
           )}
           sizes="(max-width: 959px) calc(100vw - 40px), 900px"
-          alt="The Cense team of five standing together at Demo Day."
+          alt="The five members of the Cense team together at BU Spark! Demo Day."
           aspectRatio="4 / 3"
-          caption="Our team at Demo Day, where Cense won the Innovation Award."
+          caption="Our team at Demo Day: Ben, Yunho, Mabelle, Katie and me."
         />
+        {/* Poster: phones get the 720 copy; the lightbox opens the 2400 one so its text is readable. */}
+        <Media
+          image={`${SIZED}/demo-day-poster-2400.webp`}
+          picture={sized([`${SIZED}/demo-day-poster-720.webp`, 720], [`${SIZED}/demo-day-poster-1800.webp`, 1800])}
+          sizes="(max-width: 959px) calc(100vw - 40px), 900px"
+          alt="Cense Demo Day poster: the problem, our solution, our journey from interviews to Demo Day, the app screens, who it’s for, our ethics, the team and tech stack."
+          aspectRatio="16 / 9"
+          bordered
+          zoom="Our Demo Day poster, built with the Cense design system."
+          caption="Our Demo Day poster, built with the Cense design system: the same colors, type, Penny and constellation."
+        />
+        <ExternalLink href="https://www.bu.edu/spark/2026/12/11/demo-day-fall-2026/">
+          Read the BU Spark! Demo Day recap
+        </ExternalLink>
       </>
     ),
   },

@@ -93,3 +93,11 @@ team = ImageOps.exif_transpose(Image.open(DESIGN_SOURCE / 'IMG_4181.jpg')).conve
 save(team, SIZED / 'team-demo-day-720.webp', 720, 80)
 save(team, SIZED / 'team-demo-day-1200.webp', 1200, 80)
 save(team, SIZED / 'team-demo-day-1800.webp', 1800, 80)
+
+# Cense Demo Day poster (design-source/cense-demo-day-poster.png, 3840 x 2160,
+# supplied as "Cense — Demo Day Poster v2.png"): full column width. The 2400
+# copy is what the lightbox opens, so the small text stays readable.
+poster = load(DESIGN_SOURCE / 'cense-demo-day-poster.png').convert('RGB')
+save(poster, SIZED / 'demo-day-poster-720.webp', 720, 85)
+save(poster, SIZED / 'demo-day-poster-1800.webp', 1800, 85)
+save(poster, SIZED / 'demo-day-poster-2400.webp', 2400, 85)
