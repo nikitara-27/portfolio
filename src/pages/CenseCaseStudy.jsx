@@ -334,7 +334,7 @@ const SECTIONS = [
           three pages: one for designs that needed review, one for designs the team approved, and one for screens the
           developers had put into production. That way, the developers always knew which screens were ready to build.
         </Callout>
-        {/* Phones get the 720 copy; the lightbox opens the 1800 one. */}
+        {/* Phones get the 720 copy. Not zoomable (no lightbox). */}
         <Media
           image={`${SIZED}/team-demo-day-1800.webp`}
           picture={sized(
@@ -345,7 +345,6 @@ const SECTIONS = [
           sizes="(max-width: 959px) calc(100vw - 40px), 900px"
           alt="The Cense team of five standing together at Demo Day."
           aspectRatio="4 / 3"
-          zoom="Our team at Demo Day, where Cense won the Innovation Award."
           caption="Our team at Demo Day, where Cense won the Innovation Award."
         />
       </>

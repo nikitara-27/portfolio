@@ -88,7 +88,7 @@ save(load(DESIGN_SOURCE / 'cat-sitting.webp'), PUBLIC_IMAGES / 'cat-sitting-326.
 
 # Cense team photo at Demo Day (design-source/IMG_4181.jpg, 5712 x 4284):
 # full column width, 336px on phones and up to 900px on desktop. The 1800 copy
-# is also what the lightbox opens.
+# is for sharp desktop screens.
 team = ImageOps.exif_transpose(Image.open(DESIGN_SOURCE / 'IMG_4181.jpg')).convert('RGB')
 save(team, SIZED / 'team-demo-day-720.webp', 720, 80)
 save(team, SIZED / 'team-demo-day-1200.webp', 1200, 80)
