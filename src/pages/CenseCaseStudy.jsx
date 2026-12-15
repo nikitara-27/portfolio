@@ -357,7 +357,6 @@ const SECTIONS = [
           sizes="(max-width: 959px) calc(100vw - 40px), 900px"
           alt="The five members of the Cense team together at BU Spark! Demo Day."
           aspectRatio="4 / 3"
-          caption="Our team at Demo Day: Ben, Yunho, Mabelle, Katie and me."
         />
         {/* Poster: phones get the 720 copy; the lightbox (no caption) opens the 2400 one so its text is readable. */}
         <Media
