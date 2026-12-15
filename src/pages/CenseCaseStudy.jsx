@@ -359,7 +359,7 @@ const SECTIONS = [
           aspectRatio="4 / 3"
           caption="Our team at Demo Day: Ben, Yunho, Mabelle, Katie and me."
         />
-        {/* Poster: phones get the 720 copy; the lightbox opens the 2400 one so its text is readable. */}
+        {/* Poster: phones get the 720 copy; the lightbox (no caption) opens the 2400 one so its text is readable. */}
         <Media
           image={`${SIZED}/demo-day-poster-2400.webp`}
           picture={sized([`${SIZED}/demo-day-poster-720.webp`, 720], [`${SIZED}/demo-day-poster-1800.webp`, 1800])}
@@ -367,7 +367,7 @@ const SECTIONS = [
           alt="Cense Demo Day poster: the problem, our solution, our journey from interviews to Demo Day, the app screens, who it’s for, our ethics, the team and tech stack."
           aspectRatio="16 / 9"
           bordered
-          zoom="Our Demo Day poster, built with the Cense design system."
+          zoom
         />
       </>
     ),
