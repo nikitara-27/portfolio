@@ -16,7 +16,7 @@ const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 function RhinestoneGif({ gif, final, alt, className, width, height }) {
   const ref = useRef(null)
   const [src, setSrc] = useState(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? final : EMPTY,
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? final : EMPTY,
   )
 
   useEffect(() => {

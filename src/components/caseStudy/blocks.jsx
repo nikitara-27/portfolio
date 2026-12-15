@@ -187,7 +187,7 @@ const PREFERS_REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
 function LoopingVideo({ src, poster, label, className, style, wrapClassName }) {
   const ref = useRef(null)
-  const [reduced] = useState(() => window.matchMedia(PREFERS_REDUCED_MOTION).matches)
+  const [reduced] = useState(() => typeof window !== 'undefined' && window.matchMedia(PREFERS_REDUCED_MOTION).matches)
 
   // React sets `muted` as a property after mount, which some mobile browsers
   // check too late for autoplay; make sure it's muted, then start it.

@@ -7,9 +7,9 @@
       // Single Page Apps for GitHub Pages
       // https://github.com/rafgraph/spa-github-pages
       //
-      // GitHub Pages has no server-side rewrite, so it serves this file for
-      // any URL that isn't a real static file — e.g. a direct link or
-      // refresh on /about. This encodes the real path into a query string
+      // GitHub Pages serves this file (with a 404 status) for any URL that
+      // isn't a real static file. Every real page is prerendered at build time
+      // (scripts/prerender.mjs), so only unknown URLs end up here. This encodes the real path into a query string
       // and redirects to the site root, where the script in index.html
       // decodes it back before React Router ever sees it.
       //

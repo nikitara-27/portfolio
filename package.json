@@ -6,7 +6,7 @@
   "homepage": "https://nikitaradash.com",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.js --outDir node_modules/.prerender --emptyOutDir && NODE_ENV=production node scripts/prerender.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "predeploy": "npm run build",

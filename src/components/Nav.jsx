@@ -187,7 +187,9 @@ function Nav({ page, layout, onHomeClick }) {
         </button>
       </div>
 
-      {createPortal(
+      {/* The closed menu dialog lives in <body>; the build-time page render
+          (scripts/prerender.mjs) has no document, so it's added in the browser only. */}
+      {typeof document !== 'undefined' && createPortal(
         <dialog
           ref={dialogRef}
           id={dialogId}

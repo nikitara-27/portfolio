@@ -17,7 +17,7 @@ import styles from './cense.module.css'
 const STILL = '(max-width: 767px)'
 
 function usePageVisible() {
-  const [shown, setShown] = useState(() => !document.hidden)
+  const [shown, setShown] = useState(() => typeof document === 'undefined' || !document.hidden)
   useEffect(() => {
     const update = () => setShown(!document.hidden)
     document.addEventListener('visibilitychange', update)
