@@ -138,7 +138,7 @@ const SECTIONS = [
             },
             {
               title: 'Apps show up too late',
-              text: 'Most finance apps help after you overspend. Almost nothing is there at the start, when habits form.',
+              text: 'Apps like Rocket Money help after you’ve already spent. Almost nothing is there at the start, when habits form.',
             },
           ]}
         />
