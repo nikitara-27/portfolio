@@ -20,6 +20,8 @@ SRC_IMAGES = ROOT / 'src/assets/images'
 CENSE = ROOT / 'public/assets/cense'
 SIZED = CENSE / 'sized'
 PUBLIC_IMAGES = ROOT / 'public/assets/images'
+# Originals that aren't shown on the site themselves (not published).
+DESIGN_SOURCE = ROOT / 'design-source'
 
 
 def save(img, out, width, quality=82):
@@ -81,5 +83,5 @@ save(overview, SIZED / 'design-system-overview-720.webp', 720, 85)
 save(overview, SIZED / 'design-system-overview-1600.webp', 1600, 85)
 
 # Footer cats: the loaf is 130px wide at most, the sitting cat 163px.
-save(load(PUBLIC_IMAGES / 'cat-loaf.webp'), PUBLIC_IMAGES / 'cat-loaf-260.webp', 260, 90)
-save(load(PUBLIC_IMAGES / 'cat-sitting.webp'), PUBLIC_IMAGES / 'cat-sitting-326.webp', 326, 90)
+save(load(DESIGN_SOURCE / 'cat-loaf.webp'), PUBLIC_IMAGES / 'cat-loaf-260.webp', 260, 90)
+save(load(DESIGN_SOURCE / 'cat-sitting.webp'), PUBLIC_IMAGES / 'cat-sitting-326.webp', 326, 90)
