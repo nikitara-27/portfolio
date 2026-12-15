@@ -342,22 +342,25 @@ const SECTIONS = [
     title: 'Demo Day',
     content: (
       <>
-        <Paragraph>
-          We presented Cense at BU Spark! Demo Day alongside 50+ student projects. It was one of two projects to win an
-          award: the Innovation Award.
-        </Paragraph>
-        {/* Team photo: phones get the 720 copy. Not zoomable. */}
-        <Media
-          image={`${SIZED}/team-demo-day-1800.webp`}
-          picture={sized(
-            [`${SIZED}/team-demo-day-720.webp`, 720],
-            [`${SIZED}/team-demo-day-1200.webp`, 1200],
-            [`${SIZED}/team-demo-day-1800.webp`, 1800],
-          )}
-          sizes="(max-width: 959px) calc(100vw - 40px), 900px"
-          alt="The five members of the Cense team together at BU Spark! Demo Day."
-          aspectRatio="4 / 3"
-        />
+        {/* Text beside the team photo from 1024px (40 / 60), stacked below. */}
+        <div className={styles.demoDayRow}>
+          <Paragraph>
+            We presented Cense at BU Spark! Demo Day alongside 50+ student projects. It was one of two projects to win an
+            award: the Innovation Award.
+          </Paragraph>
+          {/* Team photo: phones get the 720 copy, desktops about 520px wide. Not zoomable. */}
+          <Media
+            image={`${SIZED}/team-demo-day-1800.webp`}
+            picture={sized(
+              [`${SIZED}/team-demo-day-720.webp`, 720],
+              [`${SIZED}/team-demo-day-1200.webp`, 1200],
+              [`${SIZED}/team-demo-day-1800.webp`, 1800],
+            )}
+            sizes="(max-width: 959px) calc(100vw - 40px), (max-width: 1023px) 900px, 540px"
+            alt="The five members of the Cense team together at BU Spark! Demo Day."
+            aspectRatio="4 / 3"
+          />
+        </div>
         {/* Poster: phones get the 720 copy; the lightbox (no caption) opens the 2400 one so its text is readable. */}
         <Media
           image={`${SIZED}/demo-day-poster-2400.webp`}

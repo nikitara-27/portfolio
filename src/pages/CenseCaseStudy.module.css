@@ -24,3 +24,21 @@
   color: var(--text-secondary);
   font-weight: var(--weight-regular);
 }
+
+/* ---- 06 Demo Day ------------------------------------------------------------ */
+/* The intro paragraph beside the team photo: text about 40%, photo about 60%,
+   48px apart, text centred against the photo. Below 1024px the wrapper steps
+   aside and both stack in the section's own flow (text, then photo). */
+.demoDayRow {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .demoDayRow {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    column-gap: 48px;
+    align-items: center;
+    width: 100%;
+  }
+}
