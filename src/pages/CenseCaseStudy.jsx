@@ -368,7 +368,6 @@ const SECTIONS = [
           aspectRatio="16 / 9"
           bordered
           zoom="Our Demo Day poster, built with the Cense design system."
-          caption="Our Demo Day poster, built with the Cense design system: the same colors, type, Penny and constellation."
         />
       </>
     ),
