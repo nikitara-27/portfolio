@@ -9,7 +9,6 @@ import {
   BigStats,
   Callout,
   Columns,
-  ExternalLink,
   HowMightWe,
   Journey,
   Media,
@@ -371,9 +370,6 @@ const SECTIONS = [
           zoom="Our Demo Day poster, built with the Cense design system."
           caption="Our Demo Day poster, built with the Cense design system: the same colors, type, Penny and constellation."
         />
-        <ExternalLink href="https://www.bu.edu/spark/2026/12/11/demo-day-fall-2026/">
-          Read the BU Spark! Demo Day recap
-        </ExternalLink>
       </>
     ),
   },

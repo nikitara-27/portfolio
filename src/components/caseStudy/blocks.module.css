@@ -17,25 +17,6 @@
   font-weight: var(--weight-semibold);
 }
 
-/* ExternalLink: near-black, underlined; the padding gives a taller tap target. */
-.externalLink {
-  margin: 0;
-}
-
-.externalLink a {
-  display: inline-block;
-  padding-block: 8px;
-  margin-block: -8px;
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.externalLink a:hover {
-  text-decoration-thickness: 2px;
-}
-
 .subheading {
   margin: 12px 0 0;
   color: var(--text-primary);

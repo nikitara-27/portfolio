@@ -13,18 +13,6 @@ export function Paragraph({ children }) {
   return <p className={`${styles.paragraph} t-body`}>{children}</p>
 }
 
-// A link to another site on its own line (opens in a new tab), e.g. a press recap.
-export function ExternalLink({ href, children }) {
-  return (
-    <p className={`${styles.externalLink} t-ui`}>
-      <a href={href} target="_blank" rel="noopener noreferrer">
-        {children} <span aria-hidden="true">↗</span>
-        <span className="visually-hidden"> (opens in a new tab)</span>
-      </a>
-    </p>
-  )
-}
-
 // A heading inside a section (e.g. "Visual style guide").
 export function Subheading({ children }) {
   return <h3 className={`${styles.subheading} t-h3`}>{children}</h3>
