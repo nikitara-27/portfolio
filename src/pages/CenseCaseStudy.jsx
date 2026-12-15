@@ -48,7 +48,16 @@ const WEB_APP_URL = 'https://www.censefinance.com'
 
 const META = [
   { label: 'Role', value: 'UX/ Product Designer' },
-  { label: 'Team', value: '5 people · 2 designers, 3 developers' },
+  {
+    label: 'Team',
+    value: (
+      <>
+        Niki, Katie (design)
+        <br />
+        Ben, Yunho, Mabelle (development)
+      </>
+    ),
+  },
   { label: 'Timeline', value: 'Since Sept 2026' },
   { label: 'Tools', value: 'Figma (variables, components), Claude' },
   WEB_APP_URL
