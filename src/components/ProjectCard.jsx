@@ -9,6 +9,8 @@ import styles from './ProjectCard.module.css'
 // headline, and one grey meta line ("UX research · Design system · 2026").
 // With `href` the whole card is one link and hovering the cover shows a
 // "View case study →" pill that follows the cursor (Figma 516:967).
+// `award` goes first in the meta line, in the accent colour with a decorative
+// star; when the line is too long for the card, it gets a line of its own.
 // `comingSoon` cards show a "Coming soon" label instead of the arrow and are
 // not links. `image` is a URL or a sized image ({ src, phone, srcSet }, see
 // Picture). `cover` replaces the image with any element (e.g. an animated
@@ -18,6 +20,7 @@ function ProjectCard({
   title,
   description,
   meta,
+  award,
   image,
   imageAlt = '',
   cover,
@@ -76,7 +79,18 @@ function ProjectCard({
 
       <p className={`${styles.description} t-body-lg`}>{description}</p>
 
-      {meta && <p className={`${styles.meta} t-body-sm`}>{meta}</p>}
+      {meta && !award && <p className={`${styles.meta} t-body-sm`}>{meta}</p>}
+      {meta && award && (
+        <p className={`${styles.meta} ${styles.metaWithAward} t-body-sm`}>
+          <span className={styles.metaItems}>
+            <span className={styles.award}>
+              <span aria-hidden="true">★ </span>
+              {award}
+            </span>
+            <span className={styles.metaRest}>{meta}</span>
+          </span>
+        </p>
+      )}
     </>
   )
 

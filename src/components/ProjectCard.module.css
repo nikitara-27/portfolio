@@ -68,6 +68,36 @@
   color: var(--text-secondary);
 }
 
+/* Meta line with an award first: "★ Award · Product design · … · 2026". The
+   award and the rest are two pieces that wrap as wholes, so when the line is
+   too long the rest starts a new line under the award. The " · " between
+   them hangs in the left margin of the rest, and the row is shifted left by
+   its width inside a clipping box: on one line the dot shows, and when the
+   rest wraps to the start of a line its dot is clipped away. */
+.metaWithAward {
+  --sep: 0.5em; /* the width of a typed " · " in Instrument Sans */
+  overflow: hidden;
+}
+
+.metaItems {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--sep));
+}
+
+.award {
+  margin-left: var(--sep);
+  color: var(--accent);
+}
+
+.metaRest::before {
+  content: '·'; /* older browsers */
+  content: '·' / ''; /* decorative: not read out */
+  display: inline-block;
+  width: var(--sep);
+  text-align: center;
+}
+
 /* "View case study →" pill (Figma 516:967): follows the cursor over the
    cover, offset so it sits beside the cursor dot. Hover devices only. */
 .hoverPill {

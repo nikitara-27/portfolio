@@ -24,6 +24,7 @@ const PROJECTS = [
     title: 'Cense',
     description: 'Built the design system for a live web app that guides students to their first credit card.',
     meta: 'Product design · Design system · 2026',
+    award: 'Innovation Award, BU Spark! Demo Day',
     href: CENSE_PATH,
     // The animated, cursor-reactive hero. Clicks anywhere on it open the case
     // study (it only listens for pointer movement).
