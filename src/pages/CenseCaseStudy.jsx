@@ -108,8 +108,8 @@ const SECTIONS = [
     content: (
       <>
         <Paragraph>
-          Cense went live this fall on the design system Katie and I built, and every student we tested it with got a
-          card match.
+          Cense won the Innovation Award at Demo Day. It went live this fall on the design system Katie and I built, and
+          every student we tested it with got a card match.
         </Paragraph>
         <BigStats
           countUp
@@ -334,6 +334,20 @@ const SECTIONS = [
           three pages: one for designs that needed review, one for designs the team approved, and one for screens the
           developers had put into production. That way, the developers always knew which screens were ready to build.
         </Callout>
+        {/* Phones get the 720 copy; the lightbox opens the 1800 one. */}
+        <Media
+          image={`${SIZED}/team-demo-day-1800.webp`}
+          picture={sized(
+            [`${SIZED}/team-demo-day-720.webp`, 720],
+            [`${SIZED}/team-demo-day-1200.webp`, 1200],
+            [`${SIZED}/team-demo-day-1800.webp`, 1800],
+          )}
+          sizes="(max-width: 959px) calc(100vw - 40px), 900px"
+          alt="The Cense team of five standing together at Demo Day."
+          aspectRatio="4 / 3"
+          zoom="Our team at Demo Day, where Cense won the Innovation Award."
+          caption="Our team at Demo Day, where Cense won the Innovation Award."
+        />
       </>
     ),
   },

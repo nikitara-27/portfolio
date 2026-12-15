@@ -13,7 +13,7 @@ are screenshots of <cense-hero> at rest; they're not made here.)
 
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_IMAGES = ROOT / 'src/assets/images'
@@ -85,3 +85,11 @@ save(overview, SIZED / 'design-system-overview-1600.webp', 1600, 85)
 # Footer cats: the loaf is 130px wide at most, the sitting cat 163px.
 save(load(DESIGN_SOURCE / 'cat-loaf.webp'), PUBLIC_IMAGES / 'cat-loaf-260.webp', 260, 90)
 save(load(DESIGN_SOURCE / 'cat-sitting.webp'), PUBLIC_IMAGES / 'cat-sitting-326.webp', 326, 90)
+
+# Cense team photo at Demo Day (design-source/IMG_4181.jpg, 5712 x 4284):
+# full column width, 336px on phones and up to 900px on desktop. The 1800 copy
+# is also what the lightbox opens.
+team = ImageOps.exif_transpose(Image.open(DESIGN_SOURCE / 'IMG_4181.jpg')).convert('RGB')
+save(team, SIZED / 'team-demo-day-720.webp', 720, 80)
+save(team, SIZED / 'team-demo-day-1200.webp', 1200, 80)
+save(team, SIZED / 'team-demo-day-1800.webp', 1800, 80)
